@@ -1,0 +1,121 @@
+"""Export: cleaned data, report, charts and quality tables."""
+from __future__ import annotations
+
+import pandas as pd
+import streamlit as st
+
+from ..data_loader import dataframe_to_csv_bytes, dataframe_to_excel_bytes
+from ..profiling import missing_table, numeric_summary
+from ..quality import build_quality_report
+from ..report import build_figures_zip, build_pdf_report
+from ..schema import analyse_columns
+
+
+def render(df: pd.DataFrame) -> None:
+    st.header("Export & Download")
+    st.caption("Everything produced in this session can be downloaded here.")
+    profile = analyse_columns(df)
+
+    st.subheader("1. The dataset")
+    left, right = st.columns(2)
+    left.download_button(
+        "Download as CSV",
+        data=dataframe_to_csv_bytes(df),
+        file_name="cleaned_dataset.csv",
+        mime="text/csv",
+        type="primary",
+    )
+    right.download_button(
+        "Download as Excel",
+        data=dataframe_to_excel_bytes(df),
+        file_name="cleaned_dataset.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    st.caption(f"{len(df):,} rows x {df.shape[1]} columns.")
+
+    st.subheader("2. Analysis report (PDF)")
+    st.caption(
+        "One PDF containing the overview, the quality findings, the statistics and the "
+        "charts that were generated in this session."
+    )
+    if st.button("Generate PDF report"):
+        if st.session_state.get("quality_raw") is None:
+            st.session_state["quality_raw"] = build_quality_report(
+                df, profile["profile"],
+                {
+                    "rows": len(df), "columns": df.shape[1],
+                    "numeric_columns": len(profile["numeric"]),
+                    "categorical_columns": len(profile["categorical"]),
+                    "multi_select_columns": len(profile["multi_select"]),
+                    "identifier_columns": len(profile["ids"]),
+                    "datetime_columns": len(profile["datetime"]),
+                    "missing_cells": int(df.isna().sum().sum()),
+                    "missing_pct": round(float(df.isna().mean().mean() * 100), 2),
+                    "duplicate_rows": int(df.duplicated().sum()),
+                    "memory_mb": 0.0,
+                    "complete_rows": int(df.dropna().shape[0]),
+                },
+            )
+        quality = st.session_state["quality_raw"]
+        top_categories = {
+            column: df[column]
+            for column in profile["categorical"][:3]
+        }
+        correlation = None
+        if len(profile["numeric"]) >= 2:
+            from ..eda import correlation_matrix
+            correlation = correlation_matrix(df, profile["numeric"][:10])
+
+        pdf = build_pdf_report(
+            dataset_name=st.session_state.get("dataset_name", "dataset"),
+            overview=quality["overview"],
+            quality=quality,
+            numeric_summary=numeric_summary(df, profile["numeric"]),
+            missing_table=missing_table(df),
+            dtypes=profile["profile"][["Column", "Dtype", "Detected role", "Unique"]],
+            top_categories=top_categories,
+            cleaning_log=st.session_state.get("cleaning_log"),
+            correlation=correlation,
+            answers=st.session_state.get("answers") or None,
+        )
+        st.session_state["report_pdf"] = pdf
+        st.success(f"Report generated ({len(pdf) // 1024} KB).")
+
+    if st.session_state.get("report_pdf"):
+        st.download_button(
+            "Download the PDF report",
+            data=st.session_state["report_pdf"],
+            file_name="analysis_report.pdf",
+            mime="application/pdf",
+            type="primary",
+        )
+
+    st.subheader("3. Charts")
+    figures = st.session_state.get("figures") or {}
+    if figures:
+        st.write(f"{len(figures)} chart(s) were generated on the Visualization page.")
+        st.download_button(
+            "Download all charts (ZIP of HTML files)",
+            data=build_figures_zip(figures),
+            file_name="charts.zip",
+            mime="application/zip",
+        )
+    else:
+        st.info("No charts yet. Generate some on the Visualization page first.")
+
+    st.subheader("4. Quality tables")
+    quality = st.session_state.get("quality_raw")
+    if quality:
+        for name, table in [
+            ("Missing values", quality["missing"]),
+            ("Anomalies", quality["anomalies"]),
+            ("Outliers", quality["outliers"]),
+            ("Formatting", quality["formatting"]),
+        ]:
+            if isinstance(table, pd.DataFrame) and not table.empty:
+                st.download_button(
+                    f"Download {name.lower()} (CSV)",
+                    data=table.to_csv(index=False).encode("utf-8-sig"),
+                    file_name=f"{name.lower().replace(' ', '_')}.csv",
+                    mime="text/csv",
+                )
