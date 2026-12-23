@@ -120,6 +120,31 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
             "instead of filling it."
         )
 
+    with st.expander("8b. Automatic imputation (every column, with a reason)", expanded=False):
+        st.caption(
+            "Fills every column that can be defended, and records why for each one: "
+            "median for skewed numbers, mean for symmetric ones, the most common value "
+            "for a categorical column with little missing data, a separate 'Not stated' "
+            "group when filling the mode would flood one category, and left missing when "
+            "more than half the column is empty or the column is a multi-select."
+        )
+        from ..imputation import build_imputation_plan, plan_summary
+
+        auto_plan = build_imputation_plan(df, profile)
+        if auto_plan.empty:
+            st.info("No missing values in this dataset.")
+        else:
+            summary = plan_summary(auto_plan)
+            st.write(
+                f"{summary['columns']} column(s) with missing values: "
+                f"{summary['filled']} will be filled ({summary['cells_filled']:,} cells), "
+                f"{summary['left']} left missing on purpose."
+            )
+            st.dataframe(auto_plan, width="stretch", height=260)
+            plan.auto_impute = st.checkbox(
+                "Apply this automatic imputation", value=False, key="auto_impute"
+            )
+
     with st.expander("9. Outliers (IQR method)", expanded=True):
         plan.outlier_action = st.selectbox(
             "Action", ["none", "flag", "drop", "clip"], key="out_action",

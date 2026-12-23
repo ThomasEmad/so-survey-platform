@@ -1,0 +1,2385 @@
+{
+  "Q1": {
+    "rows_raw": 10080,
+    "columns_raw": 24,
+    "rows_clean": 9992,
+    "columns_clean": 28,
+    "rows_removed": 88,
+    "duplicates_exact": 43,
+    "duplicates_near": 40,
+    "columns": [
+      "ResponseId",
+      "Age",
+      "Country",
+      "Education",
+      "Employment",
+      "Role",
+      "WorkExp",
+      "YearsCode",
+      "Industry",
+      "OrgSize",
+      "JobSat",
+      "Compensation",
+      "ConvertedCompYearly",
+      "LanguagesHaveWorkedWith",
+      "LanguagesWantToWorkWith",
+      "DatabasesHaveWorkedWith",
+      "CloudPlatHaveWorkedWith",
+      "WebFrameworkHaveWorkedWith",
+      "DevIDEHaveWorkedWith",
+      "AISelect",
+      "AIDaily",
+      "AISentiment",
+      "AITrust",
+      "AIWorkCurrentlyUse"
+    ],
+    "numeric_columns": [
+      "WorkExp",
+      "YearsCode",
+      "JobSat",
+      "Compensation",
+      "ConvertedCompYearly",
+      "age_midpoint",
+      "sentiment_score",
+      "trust_score",
+      "ai_daily_score"
+    ],
+    "categorical_columns": [
+      "Education",
+      "Employment",
+      "Role",
+      "Industry",
+      "AIDaily",
+      "AISentiment",
+      "AITrust",
+      "Age",
+      "OrgSize"
+    ]
+  },
+  "Q2": {
+    "table": [
+      {
+        "column": "WebFrameworkHaveWorkedWith",
+        "missing": 6955,
+        "percent": 69.0
+      },
+      {
+        "column": "AIDaily",
+        "missing": 6730,
+        "percent": 66.8
+      },
+      {
+        "column": "AIWorkCurrentlyUse",
+        "missing": 6711,
+        "percent": 66.6
+      },
+      {
+        "column": "CloudPlatHaveWorkedWith",
+        "missing": 6702,
+        "percent": 66.5
+      },
+      {
+        "column": "LanguagesWantToWorkWith",
+        "missing": 6622,
+        "percent": 65.7
+      },
+      {
+        "column": "DatabasesHaveWorkedWith",
+        "missing": 6370,
+        "percent": 63.2
+      },
+      {
+        "column": "DevIDEHaveWorkedWith",
+        "missing": 5972,
+        "percent": 59.2
+      },
+      {
+        "column": "ConvertedCompYearly",
+        "missing": 5950,
+        "percent": 59.0
+      },
+      {
+        "column": "AITrust",
+        "missing": 5735,
+        "percent": 56.9
+      },
+      {
+        "column": "LanguagesHaveWorkedWith",
+        "missing": 5693,
+        "percent": 56.5
+      },
+      {
+        "column": "AISentiment",
+        "missing": 5640,
+        "percent": 56.0
+      },
+      {
+        "column": "Compensation",
+        "missing": 5619,
+        "percent": 55.7
+      },
+      {
+        "column": "AISelect",
+        "missing": 4669,
+        "percent": 46.3
+      },
+      {
+        "column": "JobSat",
+        "missing": 4351,
+        "percent": 43.2
+      },
+      {
+        "column": "Industry",
+        "missing": 4287,
+        "percent": 42.5
+      },
+      {
+        "column": "OrgSize",
+        "missing": 3518,
+        "percent": 34.9
+      },
+      {
+        "column": "Country",
+        "missing": 3323,
+        "percent": 33.0
+      },
+      {
+        "column": "WorkExp",
+        "missing": 2526,
+        "percent": 25.1
+      },
+      {
+        "column": "YearsCode",
+        "missing": 2260,
+        "percent": 22.4
+      },
+      {
+        "column": "Role",
+        "missing": 2159,
+        "percent": 21.4
+      },
+      {
+        "column": "Education",
+        "missing": 563,
+        "percent": 5.6
+      },
+      {
+        "column": "Employment",
+        "missing": 417,
+        "percent": 4.1
+      },
+      {
+        "column": "Age",
+        "missing": 404,
+        "percent": 4.0
+      },
+      {
+        "column": "ResponseId",
+        "missing": 0,
+        "percent": 0.0
+      }
+    ],
+    "worst": [
+      {
+        "column": "WebFrameworkHaveWorkedWith",
+        "missing": 6955,
+        "percent": 69.0
+      },
+      {
+        "column": "AIDaily",
+        "missing": 6730,
+        "percent": 66.8
+      },
+      {
+        "column": "AIWorkCurrentlyUse",
+        "missing": 6711,
+        "percent": 66.6
+      },
+      {
+        "column": "CloudPlatHaveWorkedWith",
+        "missing": 6702,
+        "percent": 66.5
+      },
+      {
+        "column": "LanguagesWantToWorkWith",
+        "missing": 6622,
+        "percent": 65.7
+      },
+      {
+        "column": "DatabasesHaveWorkedWith",
+        "missing": 6370,
+        "percent": 63.2
+      }
+    ],
+    "best": [
+      {
+        "column": "Employment",
+        "missing": 417,
+        "percent": 4.1
+      },
+      {
+        "column": "Age",
+        "missing": 404,
+        "percent": 4.0
+      },
+      {
+        "column": "ResponseId",
+        "missing": 0,
+        "percent": 0.0
+      }
+    ],
+    "columns_with_missing": 23,
+    "overall_cells_missing_pct": 42.65,
+    "clean_overall_missing_pct": 43.31
+  },
+  "Q3": {
+    "exact": 43,
+    "exact_after_normalisation": 48,
+    "exact_rows_involved": 86,
+    "near": 40,
+    "dup_suffix_rows": 30,
+    "compared_columns": 23,
+    "rows_after": 9992
+  },
+  "Q4": {
+    "table": [
+      {
+        "Column": "Age",
+        "Values with extra spaces": 1,
+        "Case-variant groups": 8,
+        "Distinct (raw)": 14,
+        "Distinct (normalised)": 14,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "Country",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 116,
+        "Distinct (raw)": 180,
+        "Distinct (normalised)": 140,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "Education",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 10,
+        "Distinct (raw)": 23,
+        "Distinct (normalised)": 10,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "Employment",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 8,
+        "Distinct (raw)": 19,
+        "Distinct (normalised)": 8,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "Role",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 41,
+        "Distinct (raw)": 75,
+        "Distinct (normalised)": 41,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "WorkExp",
+        "Values with extra spaces": 1,
+        "Case-variant groups": 57,
+        "Distinct (raw)": 68,
+        "Distinct (normalised)": 67,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "YearsCode",
+        "Values with extra spaces": 1,
+        "Case-variant groups": 66,
+        "Distinct (raw)": 76,
+        "Distinct (normalised)": 75,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "Industry",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 25,
+        "Distinct (raw)": 54,
+        "Distinct (normalised)": 25,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "OrgSize",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 11,
+        "Distinct (raw)": 29,
+        "Distinct (normalised)": 11,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "JobSat",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 21,
+        "Distinct (raw)": 31,
+        "Distinct (normalised)": 24,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "ConvertedCompYearly",
+        "Values with extra spaces": 1,
+        "Case-variant groups": 511,
+        "Distinct (raw)": 1801,
+        "Distinct (normalised)": 1800,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "AIDaily",
+        "Values with extra spaces": 74,
+        "Case-variant groups": 7,
+        "Distinct (raw)": 17,
+        "Distinct (normalised)": 7,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "AISentiment",
+        "Values with extra spaces": 75,
+        "Case-variant groups": 8,
+        "Distinct (raw)": 19,
+        "Distinct (normalised)": 8,
+        "Needs cleaning": true
+      },
+      {
+        "Column": "AITrust",
+        "Values with extra spaces": 73,
+        "Case-variant groups": 8,
+        "Distinct (raw)": 18,
+        "Distinct (normalised)": 8,
+        "Needs cleaning": true
+      }
+    ],
+    "columns_affected": 14,
+    "cells_with_extra_spaces": 751,
+    "mixed_format": [
+      {
+        "Column": "Age",
+        "Dominant format": "range label (e.g. 25-34)",
+        "Off-format values": 6,
+        "Examples": " 42 , unknown, 999, -3, 150, 5"
+      },
+      {
+        "Column": "OrgSize",
+        "Dominant format": "range label (e.g. 25-34)",
+        "Off-format values": 58,
+        "Examples": "LESS THAN 20 EMPLOYEES , Not Specified, I DON’T KNOW ,  10,000 or more employees , Unknown,  just me - i am a freelancer, sole proprietor, etc. "
+      }
+    ]
+  },
+  "Q5": {
+    "age": {
+      "invalid_count": 6,
+      "values": [
+        "-3",
+        "150",
+        "42",
+        "5",
+        "999",
+        "unknown"
+      ],
+      "note": "Age is a banded column, so a bare number is not a valid answer."
+    },
+    "workexp": {
+      "invalid_count": 17,
+      "values": [
+        -4.0,
+        61.0,
+        62.0,
+        77.0,
+        85.0,
+        99.0,
+        100.0,
+        120.0,
+        999.0
+      ]
+    },
+    "yearscode": {
+      "invalid_count": 11,
+      "values": [
+        -5.0,
+        90.0,
+        96.0,
+        99.0,
+        100.0,
+        999.0
+      ],
+      "text_values": [
+        "fifty years",
+        "nan",
+        "unknown"
+      ]
+    },
+    "converted_comp": {
+      "invalid_count": 5,
+      "values": [
+        -5000.0,
+        0.0,
+        31919350.0,
+        888888888.0,
+        999999999.0
+      ],
+      "text_values": [
+        "nan",
+        "unknown"
+      ]
+    }
+  },
+  "Q6": {
+    "age": [
+      {
+        "Value": "25-34 years old",
+        "Count": 2953,
+        "Share %": 30.81,
+        "Cumulative %": 30.81
+      },
+      {
+        "Value": "35-44 years old",
+        "Count": 2579,
+        "Share %": 26.9,
+        "Cumulative %": 57.71
+      },
+      {
+        "Value": "18-24 years old",
+        "Count": 1487,
+        "Share %": 15.51,
+        "Cumulative %": 73.22
+      },
+      {
+        "Value": "45-54 years old",
+        "Count": 1283,
+        "Share %": 13.38,
+        "Cumulative %": 86.6
+      },
+      {
+        "Value": "55-64 years old",
+        "Count": 583,
+        "Share %": 6.08,
+        "Cumulative %": 92.68
+      },
+      {
+        "Value": "Under 18 years old",
+        "Count": 314,
+        "Share %": 3.28,
+        "Cumulative %": 95.96
+      },
+      {
+        "Value": "65 years or older",
+        "Count": 264,
+        "Share %": 2.75,
+        "Cumulative %": 98.71
+      },
+      {
+        "Value": "Prefer not to say",
+        "Count": 123,
+        "Share %": 1.28,
+        "Cumulative %": 99.99
+      }
+    ],
+    "country": [
+      {
+        "Value": "United States of America",
+        "Count": 1500,
+        "Share %": 22.37,
+        "Cumulative %": 22.37
+      },
+      {
+        "Value": "Germany",
+        "Count": 629,
+        "Share %": 9.38,
+        "Cumulative %": 31.75
+      },
+      {
+        "Value": "India",
+        "Count": 417,
+        "Share %": 6.22,
+        "Cumulative %": 37.97
+      },
+      {
+        "Value": "United Kingdom of Great Britain and Northern Ireland",
+        "Count": 410,
+        "Share %": 6.11,
+        "Cumulative %": 44.08
+      },
+      {
+        "Value": "Canada",
+        "Count": 266,
+        "Share %": 3.97,
+        "Cumulative %": 48.05
+      },
+      {
+        "Value": "France",
+        "Count": 241,
+        "Share %": 3.59,
+        "Cumulative %": 51.64
+      },
+      {
+        "Value": "Netherlands",
+        "Count": 169,
+        "Share %": 2.52,
+        "Cumulative %": 54.16
+      },
+      {
+        "Value": "Italy",
+        "Count": 165,
+        "Share %": 2.46,
+        "Cumulative %": 56.62
+      },
+      {
+        "Value": "Poland",
+        "Count": 160,
+        "Share %": 2.39,
+        "Cumulative %": 59.01
+      },
+      {
+        "Value": "Australia",
+        "Count": 159,
+        "Share %": 2.37,
+        "Cumulative %": 61.38
+      },
+      {
+        "Value": "Ukraine",
+        "Count": 154,
+        "Share %": 2.3,
+        "Cumulative %": 63.68
+      },
+      {
+        "Value": "Spain",
+        "Count": 148,
+        "Share %": 2.21,
+        "Cumulative %": 65.89
+      }
+    ],
+    "country_count": 140,
+    "answered_age": 9586,
+    "not_stated_age": 0.0,
+    "not_stated_country": 0.0,
+    "answered_country": 6706
+  },
+  "Q7": {
+    "education": [
+      {
+        "Value": "Bachelor's degree (B.A., B.S., B.Eng., etc.)",
+        "Count": 3781,
+        "Share %": 40.2,
+        "Cumulative %": 40.2
+      },
+      {
+        "Value": "Master's degree (M.A., M.S., M.Eng., MBA, etc.)",
+        "Count": 2408,
+        "Share %": 25.6,
+        "Cumulative %": 65.8
+      },
+      {
+        "Value": "Some college/university study without earning a degree",
+        "Count": 1167,
+        "Share %": 12.41,
+        "Cumulative %": 78.21
+      },
+      {
+        "Value": "Secondary school (e.g. American high school, German Realschule or Gymnasium, etc.)",
+        "Count": 754,
+        "Share %": 8.02,
+        "Cumulative %": 86.23
+      },
+      {
+        "Value": "Professional degree (JD, MD, Ph.D, Ed.D, etc.)",
+        "Count": 564,
+        "Share %": 6.0,
+        "Cumulative %": 92.23
+      },
+      {
+        "Value": "Associate degree (A.A., A.S., etc.)",
+        "Count": 294,
+        "Share %": 3.13,
+        "Cumulative %": 95.36
+      },
+      {
+        "Value": "Primary/elementary school",
+        "Count": 228,
+        "Share %": 2.42,
+        "Cumulative %": 97.78
+      },
+      {
+        "Value": "Other, please specify",
+        "Count": 210,
+        "Share %": 2.23,
+        "Cumulative %": 100.01
+      }
+    ],
+    "employment": [
+      {
+        "Value": "Employed",
+        "Count": 6287,
+        "Share %": 65.82,
+        "Cumulative %": 65.82
+      },
+      {
+        "Value": "Independent contractor, freelancer, or self-employed",
+        "Count": 1416,
+        "Share %": 14.82,
+        "Cumulative %": 80.64
+      },
+      {
+        "Value": "Student",
+        "Count": 963,
+        "Share %": 10.08,
+        "Cumulative %": 90.72
+      },
+      {
+        "Value": "Not employed",
+        "Count": 521,
+        "Share %": 5.45,
+        "Cumulative %": 96.17
+      },
+      {
+        "Value": "Retired",
+        "Count": 187,
+        "Share %": 1.96,
+        "Cumulative %": 98.13
+      },
+      {
+        "Value": "I prefer not to say",
+        "Count": 178,
+        "Share %": 1.86,
+        "Cumulative %": 99.99
+      }
+    ],
+    "answered_education": 9406,
+    "answered_employment": 9552,
+    "not_stated_role": 0.0,
+    "not_stated_industry": 0.0
+  },
+  "Q8": {
+    "role": [
+      {
+        "Value": "Developer, full-stack",
+        "Count": 2214,
+        "Share %": 28.21,
+        "Cumulative %": 28.21
+      },
+      {
+        "Value": "Developer, back-end",
+        "Count": 1032,
+        "Share %": 13.15,
+        "Cumulative %": 41.36
+      },
+      {
+        "Value": "Student",
+        "Count": 555,
+        "Share %": 7.07,
+        "Cumulative %": 48.43
+      },
+      {
+        "Value": "Architect, software or solutions",
+        "Count": 537,
+        "Share %": 6.84,
+        "Cumulative %": 55.27
+      },
+      {
+        "Value": "Developer, desktop or enterprise applications",
+        "Count": 304,
+        "Share %": 3.87,
+        "Cumulative %": 59.14
+      },
+      {
+        "Value": "Developer, front-end",
+        "Count": 275,
+        "Share %": 3.5,
+        "Cumulative %": 62.64
+      },
+      {
+        "Value": "Developer, embedded applications or devices",
+        "Count": 230,
+        "Share %": 2.93,
+        "Cumulative %": 65.57
+      },
+      {
+        "Value": "Developer, mobile",
+        "Count": 217,
+        "Share %": 2.77,
+        "Cumulative %": 68.34
+      },
+      {
+        "Value": "Academic researcher",
+        "Count": 209,
+        "Share %": 2.66,
+        "Cumulative %": 71.0
+      },
+      {
+        "Value": "Engineering manager",
+        "Count": 191,
+        "Share %": 2.43,
+        "Cumulative %": 73.43
+      },
+      {
+        "Value": "Other",
+        "Count": 161,
+        "Share %": 2.05,
+        "Cumulative %": 75.48
+      },
+      {
+        "Value": "DevOps engineer or professional",
+        "Count": 136,
+        "Share %": 1.73,
+        "Cumulative %": 77.21
+      }
+    ],
+    "industry": [
+      {
+        "Value": "Software development",
+        "Count": 1164,
+        "Share %": 20.32,
+        "Cumulative %": 20.32
+      },
+      {
+        "Value": "IT services, consulting, systems integration, or managed services",
+        "Count": 909,
+        "Share %": 15.87,
+        "Cumulative %": 36.19
+      },
+      {
+        "Value": "Other, please specify",
+        "Count": 423,
+        "Share %": 7.38,
+        "Cumulative %": 43.57
+      },
+      {
+        "Value": "Banking/financial services",
+        "Count": 349,
+        "Share %": 6.09,
+        "Cumulative %": 49.66
+      },
+      {
+        "Value": "Healthcare",
+        "Count": 289,
+        "Share %": 5.04,
+        "Cumulative %": 54.7
+      },
+      {
+        "Value": "Retail, e-commerce, or consumer services",
+        "Count": 280,
+        "Share %": 4.89,
+        "Cumulative %": 59.59
+      },
+      {
+        "Value": "Fintech",
+        "Count": 273,
+        "Share %": 4.77,
+        "Cumulative %": 64.36
+      },
+      {
+        "Value": "Engineering services or applied R&D",
+        "Count": 230,
+        "Share %": 4.01,
+        "Cumulative %": 68.37
+      },
+      {
+        "Value": "Education",
+        "Count": 227,
+        "Share %": 3.96,
+        "Cumulative %": 72.33
+      },
+      {
+        "Value": "Government",
+        "Count": 218,
+        "Share %": 3.81,
+        "Cumulative %": 76.14
+      }
+    ],
+    "role_count": 41,
+    "industry_count": 23
+  },
+  "Q9": {
+    "workexp": {
+      "n": 7462,
+      "mean": 14.19,
+      "median": 12.0,
+      "std": 11.28,
+      "min": 1.0,
+      "max": 60.0,
+      "q1": 5.0,
+      "q3": 20.0,
+      "share_under_5": 22.6
+    },
+    "yearscode": {
+      "n": 7725,
+      "mean": 17.28,
+      "median": 15.0,
+      "std": 11.76,
+      "min": 0.0,
+      "max": 68.0,
+      "q1": 8.0,
+      "q3": 25.0
+    },
+    "gap": 3.0,
+    "correlation": {
+      "rho": 0.858,
+      "p": 0.0,
+      "n": 6886,
+      "significant": true
+    }
+  },
+  "Q10": {
+    "table": [
+      {
+        "Value": "20 to 99 employees",
+        "Count": 1113,
+        "Share %": 17.18,
+        "Cumulative %": 17.18
+      },
+      {
+        "Value": "100 to 499 employees",
+        "Count": 1079,
+        "Share %": 16.66,
+        "Cumulative %": 33.84
+      },
+      {
+        "Value": "Less than 20 employees",
+        "Count": 1078,
+        "Share %": 16.64,
+        "Cumulative %": 50.48
+      },
+      {
+        "Value": "10,000 or more employees",
+        "Count": 912,
+        "Share %": 14.08,
+        "Cumulative %": 64.56
+      },
+      {
+        "Value": "1,000 to 4,999 employees",
+        "Count": 736,
+        "Share %": 11.36,
+        "Cumulative %": 75.92
+      },
+      {
+        "Value": "Just me - I am a freelancer, sole proprietor, etc.",
+        "Count": 686,
+        "Share %": 10.59,
+        "Cumulative %": 86.51
+      },
+      {
+        "Value": "500 to 999 employees",
+        "Count": 397,
+        "Share %": 6.13,
+        "Cumulative %": 92.64
+      },
+      {
+        "Value": "5,000 to 9,999 employees",
+        "Count": 314,
+        "Share %": 4.85,
+        "Cumulative %": 97.49
+      },
+      {
+        "Value": "I don’t know",
+        "Count": 162,
+        "Share %": 2.5,
+        "Cumulative %": 99.99
+      }
+    ],
+    "answered": 6477,
+    "not_stated": 0.0
+  },
+  "Q11": {
+    "n": 5661,
+    "mean": 6.93,
+    "median": 7.0,
+    "mode": 8.0,
+    "std": 2.17,
+    "distribution": [
+      {
+        "score": 0,
+        "count": 77,
+        "percent": 1.4
+      },
+      {
+        "score": 1,
+        "count": 64,
+        "percent": 1.1
+      },
+      {
+        "score": 2,
+        "count": 139,
+        "percent": 2.5
+      },
+      {
+        "score": 3,
+        "count": 237,
+        "percent": 4.2
+      },
+      {
+        "score": 4,
+        "count": 215,
+        "percent": 3.8
+      },
+      {
+        "score": 5,
+        "count": 441,
+        "percent": 7.8
+      },
+      {
+        "score": 6,
+        "count": 697,
+        "percent": 12.3
+      },
+      {
+        "score": 7,
+        "count": 1155,
+        "percent": 20.4
+      },
+      {
+        "score": 8,
+        "count": 1394,
+        "percent": 24.6
+      },
+      {
+        "score": 9,
+        "count": 703,
+        "percent": 12.4
+      },
+      {
+        "score": 10,
+        "count": 539,
+        "percent": 9.5
+      }
+    ],
+    "share_7_plus": 67.0,
+    "share_5_or_less": 20.7
+  },
+  "Q12": {
+    "n": 4085,
+    "median": 79610,
+    "mean": 100199,
+    "mean_trimmed": 93304,
+    "median_trimmed": 79610,
+    "q1": 40942,
+    "q3": 127645,
+    "p90": 195096,
+    "p99": 500000,
+    "max": 3500000,
+    "mean_median_ratio": 1.26,
+    "missing": 5907
+  },
+  "Q13": {
+    "by_country": [
+      {
+        "group": "United States of America",
+        "n": 923,
+        "median": 150000,
+        "mean": 174764
+      },
+      {
+        "group": "Switzerland",
+        "n": 76,
+        "median": 146591,
+        "mean": 155095
+      },
+      {
+        "group": "Australia",
+        "n": 99,
+        "median": 105247,
+        "mean": 114868
+      },
+      {
+        "group": "United Kingdom of Great Britain and Northern Ireland",
+        "n": 255,
+        "median": 94428,
+        "mean": 114377
+      },
+      {
+        "group": "Canada",
+        "n": 175,
+        "median": 92188,
+        "mean": 111500
+      },
+      {
+        "group": "Germany",
+        "n": 408,
+        "median": 85296,
+        "mean": 86911
+      },
+      {
+        "group": "Netherlands",
+        "n": 109,
+        "median": 75061,
+        "mean": 86965
+      },
+      {
+        "group": "Sweden",
+        "n": 75,
+        "median": 67853,
+        "mean": 72875
+      },
+      {
+        "group": "Poland",
+        "n": 91,
+        "median": 65733,
+        "mean": 74118
+      },
+      {
+        "group": "Spain",
+        "n": 111,
+        "median": 61413,
+        "mean": 72069
+      }
+    ],
+    "by_country_low": [
+      {
+        "group": "India",
+        "n": 165,
+        "median": 13579,
+        "mean": 38568
+      },
+      {
+        "group": "Ukraine",
+        "n": 81,
+        "median": 24000,
+        "mean": 28713
+      },
+      {
+        "group": "Brazil",
+        "n": 81,
+        "median": 38901,
+        "mean": 101172
+      },
+      {
+        "group": "Italy",
+        "n": 107,
+        "median": 45491,
+        "mean": 52525
+      },
+      {
+        "group": "France",
+        "n": 167,
+        "median": 59139,
+        "mean": 76567
+      }
+    ],
+    "by_role": [
+      {
+        "group": "Engineering manager",
+        "n": 122,
+        "median": 136722,
+        "mean": 149793
+      },
+      {
+        "group": "Senior executive (C-suite, VP, etc.)",
+        "n": 52,
+        "median": 127550,
+        "mean": 180854
+      },
+      {
+        "group": "AI/ML engineer",
+        "n": 59,
+        "median": 113728,
+        "mean": 108208
+      },
+      {
+        "group": "Solutions engineer, implementation engineer, or forward-deployed engineer",
+        "n": 45,
+        "median": 113462,
+        "mean": 119094
+      },
+      {
+        "group": "Architect, software or solutions",
+        "n": 308,
+        "median": 103904,
+        "mean": 125082
+      },
+      {
+        "group": "Data scientist",
+        "n": 49,
+        "median": 96669,
+        "mean": 104654
+      },
+      {
+        "group": "Data engineer",
+        "n": 71,
+        "median": 90982,
+        "mean": 106879
+      },
+      {
+        "group": "Developer, embedded applications or devices",
+        "n": 135,
+        "median": 85805,
+        "mean": 117891
+      },
+      {
+        "group": "Developer, desktop or enterprise applications",
+        "n": 153,
+        "median": 85296,
+        "mean": 100295
+      },
+      {
+        "group": "Developer, back-end",
+        "n": 575,
+        "median": 81884,
+        "mean": 115417
+      }
+    ],
+    "by_experience": [
+      {
+        "group": "0-2",
+        "n": 300,
+        "median": 25692,
+        "mean": 40040
+      },
+      {
+        "group": "3-5",
+        "n": 534,
+        "median": 43118,
+        "mean": 53805
+      },
+      {
+        "group": "6-10",
+        "n": 782,
+        "median": 71734,
+        "mean": 93856
+      },
+      {
+        "group": "11-20",
+        "n": 1229,
+        "median": 95000,
+        "mean": 118352
+      },
+      {
+        "group": "20+",
+        "n": 952,
+        "median": 106384,
+        "mean": 131349
+      }
+    ],
+    "country_count_compared": 140
+  },
+  "Q14": {
+    "used": [
+      {
+        "Option": "JavaScript",
+        "Count": 2705,
+        "Share of respondents %": 62.16
+      },
+      {
+        "Option": "Python",
+        "Count": 2618,
+        "Share of respondents %": 60.16
+      },
+      {
+        "Option": "HTML/CSS",
+        "Count": 2567,
+        "Share of respondents %": 58.98
+      },
+      {
+        "Option": "SQL",
+        "Count": 2539,
+        "Share of respondents %": 58.34
+      },
+      {
+        "Option": "Bash/Shell (all shells)",
+        "Count": 2240,
+        "Share of respondents %": 51.47
+      },
+      {
+        "Option": "TypeScript",
+        "Count": 1959,
+        "Share of respondents %": 45.01
+      },
+      {
+        "Option": "Java",
+        "Count": 1214,
+        "Share of respondents %": 27.9
+      },
+      {
+        "Option": "C#",
+        "Count": 1201,
+        "Share of respondents %": 27.6
+      },
+      {
+        "Option": "PowerShell",
+        "Count": 1079,
+        "Share of respondents %": 24.79
+      },
+      {
+        "Option": "C++",
+        "Count": 1071,
+        "Share of respondents %": 24.61
+      },
+      {
+        "Option": "C",
+        "Count": 952,
+        "Share of respondents %": 21.88
+      },
+      {
+        "Option": "Rust",
+        "Count": 776,
+        "Share of respondents %": 17.83
+      },
+      {
+        "Option": "PHP",
+        "Count": 775,
+        "Share of respondents %": 17.81
+      },
+      {
+        "Option": "Go",
+        "Count": 745,
+        "Share of respondents %": 17.12
+      },
+      {
+        "Option": "Kotlin",
+        "Count": 486,
+        "Share of respondents %": 11.17
+      }
+    ],
+    "wanted": [
+      {
+        "Option": "Python",
+        "Count": 1511,
+        "Share of respondents %": 44.05
+      },
+      {
+        "Option": "SQL",
+        "Count": 1403,
+        "Share of respondents %": 40.9
+      },
+      {
+        "Option": "HTML/CSS",
+        "Count": 1290,
+        "Share of respondents %": 37.61
+      },
+      {
+        "Option": "TypeScript",
+        "Count": 1246,
+        "Share of respondents %": 36.33
+      },
+      {
+        "Option": "JavaScript",
+        "Count": 1235,
+        "Share of respondents %": 36.01
+      },
+      {
+        "Option": "Rust",
+        "Count": 1166,
+        "Share of respondents %": 33.99
+      },
+      {
+        "Option": "Bash/Shell (all shells)",
+        "Count": 1129,
+        "Share of respondents %": 32.92
+      },
+      {
+        "Option": "Go",
+        "Count": 799,
+        "Share of respondents %": 23.29
+      },
+      {
+        "Option": "C#",
+        "Count": 719,
+        "Share of respondents %": 20.96
+      },
+      {
+        "Option": "C++",
+        "Count": 677,
+        "Share of respondents %": 19.74
+      },
+      {
+        "Option": "C",
+        "Count": 626,
+        "Share of respondents %": 18.25
+      },
+      {
+        "Option": "Java",
+        "Count": 565,
+        "Share of respondents %": 16.47
+      },
+      {
+        "Option": "Kotlin",
+        "Count": 414,
+        "Share of respondents %": 12.07
+      },
+      {
+        "Option": "PowerShell",
+        "Count": 376,
+        "Share of respondents %": 10.96
+      },
+      {
+        "Option": "Zig",
+        "Count": 361,
+        "Share of respondents %": 10.52
+      }
+    ],
+    "answered_used": 4352,
+    "answered_wanted": 3430,
+    "gaps": [
+      {
+        "language": "Rust",
+        "used": 17.83,
+        "wanted": 33.99,
+        "gap": 16.2
+      },
+      {
+        "language": "Zig",
+        "used": 2.69,
+        "wanted": 10.52,
+        "gap": 7.8
+      },
+      {
+        "language": "Go",
+        "used": 17.12,
+        "wanted": 23.29,
+        "gap": 6.2
+      },
+      {
+        "language": "Haskell",
+        "used": 2.48,
+        "wanted": 5.98,
+        "gap": 3.5
+      },
+      {
+        "language": "Elixir",
+        "used": 2.71,
+        "wanted": 5.8,
+        "gap": 3.1
+      },
+      {
+        "language": "Assembly",
+        "used": 7.03,
+        "wanted": 8.28,
+        "gap": 1.2
+      }
+    ]
+  },
+  "Q15": {
+    "databases": [
+      {
+        "Option": "PostgreSQL",
+        "Count": 2164,
+        "Share of respondents %": 58.85
+      },
+      {
+        "Option": "SQLite",
+        "Count": 1576,
+        "Share of respondents %": 42.86
+      },
+      {
+        "Option": "MySQL",
+        "Count": 1291,
+        "Share of respondents %": 35.11
+      },
+      {
+        "Option": "Redis",
+        "Count": 1041,
+        "Share of respondents %": 28.31
+      },
+      {
+        "Option": "Microsoft SQL Server",
+        "Count": 1005,
+        "Share of respondents %": 27.33
+      },
+      {
+        "Option": "MariaDB",
+        "Count": 745,
+        "Share of respondents %": 20.26
+      },
+      {
+        "Option": "MongoDB",
+        "Count": 713,
+        "Share of respondents %": 19.39
+      },
+      {
+        "Option": "Elasticsearch",
+        "Count": 538,
+        "Share of respondents %": 14.63
+      },
+      {
+        "Option": "Oracle",
+        "Count": 341,
+        "Share of respondents %": 9.27
+      },
+      {
+        "Option": "Dynamodb",
+        "Count": 332,
+        "Share of respondents %": 9.03
+      }
+    ],
+    "cloud": [
+      {
+        "Option": "Docker / Docker Compose",
+        "Count": 1991,
+        "Share of respondents %": 59.56
+      },
+      {
+        "Option": "npm",
+        "Count": 1802,
+        "Share of respondents %": 53.9
+      },
+      {
+        "Option": "pip",
+        "Count": 1416,
+        "Share of respondents %": 42.36
+      },
+      {
+        "Option": "Amazon Web Services (AWS)",
+        "Count": 1410,
+        "Share of respondents %": 42.18
+      },
+      {
+        "Option": "Vite",
+        "Count": 952,
+        "Share of respondents %": 28.48
+      },
+      {
+        "Option": "Homebrew",
+        "Count": 894,
+        "Share of respondents %": 26.74
+      },
+      {
+        "Option": "Kubernetes",
+        "Count": 879,
+        "Share of respondents %": 26.29
+      },
+      {
+        "Option": "Microsoft Azure",
+        "Count": 835,
+        "Share of respondents %": 24.98
+      },
+      {
+        "Option": "Cloudflare",
+        "Count": 819,
+        "Share of respondents %": 24.5
+      },
+      {
+        "Option": "Google Cloud",
+        "Count": 817,
+        "Share of respondents %": 24.44
+      }
+    ],
+    "frameworks": [
+      {
+        "Option": "Node.js",
+        "Count": 1490,
+        "Share of respondents %": 48.14
+      },
+      {
+        "Option": "React",
+        "Count": 1325,
+        "Share of respondents %": 42.81
+      },
+      {
+        "Option": "Next.js",
+        "Count": 708,
+        "Share of respondents %": 22.88
+      },
+      {
+        "Option": "jQuery",
+        "Count": 628,
+        "Share of respondents %": 20.29
+      },
+      {
+        "Option": "ASP.NET Core",
+        "Count": 622,
+        "Share of respondents %": 20.1
+      },
+      {
+        "Option": "FastAPI",
+        "Count": 582,
+        "Share of respondents %": 18.8
+      },
+      {
+        "Option": "Vue.js",
+        "Count": 552,
+        "Share of respondents %": 17.84
+      },
+      {
+        "Option": "Express",
+        "Count": 522,
+        "Share of respondents %": 16.87
+      },
+      {
+        "Option": "Angular",
+        "Count": 515,
+        "Share of respondents %": 16.64
+      },
+      {
+        "Option": "WordPress",
+        "Count": 441,
+        "Share of respondents %": 14.25
+      }
+    ],
+    "ides": [
+      {
+        "Option": "Visual Studio Code",
+        "Count": 2941,
+        "Share of respondents %": 72.14
+      },
+      {
+        "Option": "Notepad++",
+        "Count": 1131,
+        "Share of respondents %": 27.74
+      },
+      {
+        "Option": "Visual Studio",
+        "Count": 1106,
+        "Share of respondents %": 27.13
+      },
+      {
+        "Option": "Vim",
+        "Count": 1103,
+        "Share of respondents %": 27.05
+      },
+      {
+        "Option": "IntelliJ IDEA",
+        "Count": 979,
+        "Share of respondents %": 24.01
+      },
+      {
+        "Option": "Cursor",
+        "Count": 631,
+        "Share of respondents %": 15.48
+      },
+      {
+        "Option": "Android Studio",
+        "Count": 619,
+        "Share of respondents %": 15.18
+      },
+      {
+        "Option": "Neovim",
+        "Count": 614,
+        "Share of respondents %": 15.06
+      },
+      {
+        "Option": "PyCharm",
+        "Count": 565,
+        "Share of respondents %": 13.86
+      },
+      {
+        "Option": "Nano",
+        "Count": 496,
+        "Share of respondents %": 12.17
+      }
+    ]
+  },
+  "Q16": {
+    "table": [
+      {
+        "Option": "AI coding assistants or coding agents",
+        "Count": 3568,
+        "Share of respondents %": 66.51
+      },
+      {
+        "Option": "General-purpose AI chat tools",
+        "Count": 3339,
+        "Share of respondents %": 62.24
+      },
+      {
+        "Option": "AI agents or automated workflows",
+        "Count": 1401,
+        "Share of respondents %": 26.11
+      },
+      {
+        "Option": "I don’t use AI tools",
+        "Count": 929,
+        "Share of respondents %": 17.32
+      },
+      {
+        "Option": "Internal AI tools built by my company",
+        "Count": 928,
+        "Share of respondents %": 17.3
+      }
+    ],
+    "answered": 5365,
+    "dont_use_share": 17.3,
+    "options_total": 5
+  },
+  "Q17": {
+    "table": [
+      {
+        "Value": "4+ hours/day",
+        "Count": 1012,
+        "Share %": 30.68,
+        "Cumulative %": 30.68
+      },
+      {
+        "Value": "1-2 hours/day",
+        "Count": 850,
+        "Share %": 25.77,
+        "Cumulative %": 56.45
+      },
+      {
+        "Value": "2-4 hours/day",
+        "Count": 791,
+        "Share %": 23.98,
+        "Cumulative %": 80.43
+      },
+      {
+        "Value": "<1 hour every day",
+        "Count": 413,
+        "Share %": 12.52,
+        "Cumulative %": 92.95
+      },
+      {
+        "Value": "<1 hour and not every day",
+        "Count": 233,
+        "Share %": 7.06,
+        "Cumulative %": 100.01
+      }
+    ],
+    "answered": 3299,
+    "daily_share": 92.9,
+    "not_every_day_share": 7.1,
+    "mode": "4+ hours/day",
+    "mode_share": 30.7,
+    "score_mean": 3.59,
+    "heavy_share": 54.7
+  },
+  "Q18": {
+    "sentiment": [
+      {
+        "Value": "Very favorable",
+        "Count": 1369,
+        "Share %": 31.32,
+        "Cumulative %": 31.32
+      },
+      {
+        "Value": "Somewhat favorable",
+        "Count": 1355,
+        "Share %": 31.0,
+        "Cumulative %": 62.32
+      },
+      {
+        "Value": "Neutral",
+        "Count": 714,
+        "Share %": 16.33,
+        "Cumulative %": 78.65
+      },
+      {
+        "Value": "Somewhat unfavorable",
+        "Count": 588,
+        "Share %": 13.45,
+        "Cumulative %": 92.1
+      },
+      {
+        "Value": "Very unfavorable",
+        "Count": 291,
+        "Share %": 6.66,
+        "Cumulative %": 98.76
+      },
+      {
+        "Value": "Not sure",
+        "Count": 54,
+        "Share %": 1.24,
+        "Cumulative %": 100.0
+      }
+    ],
+    "trust": [
+      {
+        "Value": "I trust it when I can easily verify the output",
+        "Count": 2043,
+        "Share %": 47.73,
+        "Cumulative %": 47.73
+      },
+      {
+        "Value": "I trust it for many tasks, but not important work decisions",
+        "Count": 716,
+        "Share %": 16.73,
+        "Cumulative %": 64.46
+      },
+      {
+        "Value": "I trust it for low-risk work tasks only",
+        "Count": 710,
+        "Share %": 16.59,
+        "Cumulative %": 81.05
+      },
+      {
+        "Value": "I do not trust it for most work tasks",
+        "Count": 506,
+        "Share %": 11.82,
+        "Cumulative %": 92.87
+      },
+      {
+        "Value": "I trust it for many tasks, including important work decisions",
+        "Count": 285,
+        "Share %": 6.66,
+        "Cumulative %": 99.53
+      },
+      {
+        "Value": "Not sure / I do not use AI tools",
+        "Count": 20,
+        "Share %": 0.47,
+        "Cumulative %": 100.0
+      }
+    ],
+    "sentiment_mean": 3.68,
+    "trust_mean": 2.9,
+    "favorable_share": 63.1,
+    "unfavorable_share": 20.4,
+    "trust_high_share": 23.5,
+    "trust_low_share": 28.5,
+    "correlation_sentiment_trust": {
+      "rho": 0.404,
+      "p": 4.53e-155,
+      "n": 3944,
+      "significant": true
+    }
+  },
+  "Q19": {
+    "table": [
+      {
+        "Option": "Generating code in a familiar area",
+        "Count": 2562,
+        "Share of respondents %": 76.71
+      },
+      {
+        "Option": "Debugging, troubleshooting, or refactoring code",
+        "Count": 2317,
+        "Share of respondents %": 69.37
+      },
+      {
+        "Option": "Answering straightforward technical questions",
+        "Count": 2095,
+        "Share of respondents %": 62.72
+      },
+      {
+        "Option": "Writing or improving tests",
+        "Count": 2065,
+        "Share of respondents %": 61.83
+      },
+      {
+        "Option": "Generating code in an unfamiliar area",
+        "Count": 2023,
+        "Share of respondents %": 60.57
+      },
+      {
+        "Option": "Writing documentation, comments, or knowledge base content",
+        "Count": 1818,
+        "Share of respondents %": 54.43
+      },
+      {
+        "Option": "Answering complex or ambiguous technical questions",
+        "Count": 1793,
+        "Share of respondents %": 53.68
+      },
+      {
+        "Option": "Understanding or onboarding to a new codebase",
+        "Count": 1791,
+        "Share of respondents %": 53.62
+      },
+      {
+        "Option": "Searching, summarizing, or interpreting internal knowledge",
+        "Count": 1778,
+        "Share of respondents %": 53.23
+      },
+      {
+        "Option": "Architecture or technical design exploration",
+        "Count": 1731,
+        "Share of respondents %": 51.83
+      },
+      {
+        "Option": "Analyzing data, logs, metrics, or query results",
+        "Count": 1465,
+        "Share of respondents %": 43.86
+      },
+      {
+        "Option": "Reviewing code, pull requests, or design decisions",
+        "Count": 1440,
+        "Share of respondents %": 43.11
+      }
+    ],
+    "answered": 3340
+  },
+  "Q20": {
+    "workexp": {
+      "rho": 0.122,
+      "p": 8.44e-19,
+      "n": 5218,
+      "significant": true
+    },
+    "yearscode": {
+      "rho": 0.111,
+      "p": 5.69e-16,
+      "n": 5254,
+      "significant": true
+    },
+    "employment": {
+      "h": 69.79,
+      "p": 2.51e-14,
+      "significant": true,
+      "groups": 5
+    },
+    "country": {
+      "h": 178.28,
+      "p": 1.86e-05,
+      "significant": true,
+      "groups": 108
+    },
+    "employment_means": [
+      {
+        "group": "Independent contractor, freelancer, or self-employed",
+        "n": 942,
+        "mean": 7.24,
+        "median": 8.0
+      },
+      {
+        "group": "Employed",
+        "n": 4277,
+        "mean": 6.9,
+        "median": 7.0
+      },
+      {
+        "group": "Student",
+        "n": 143,
+        "mean": 6.31,
+        "median": 7.0
+      }
+    ],
+    "country_means": [
+      {
+        "group": "Sweden",
+        "n": 108,
+        "mean": 7.62
+      },
+      {
+        "group": "Canada",
+        "n": 211,
+        "mean": 7.3
+      },
+      {
+        "group": "Brazil",
+        "n": 91,
+        "mean": 7.29
+      },
+      {
+        "group": "Australia",
+        "n": 112,
+        "mean": 7.25
+      },
+      {
+        "group": "Spain",
+        "n": 120,
+        "mean": 7.18
+      },
+      {
+        "group": "Ukraine",
+        "n": 121,
+        "mean": 6.95
+      },
+      {
+        "group": "Switzerland",
+        "n": 91,
+        "mean": 6.92
+      },
+      {
+        "group": "Netherlands",
+        "n": 136,
+        "mean": 6.91
+      },
+      {
+        "group": "United States of America",
+        "n": 1129,
+        "mean": 6.91
+      },
+      {
+        "group": "Italy",
+        "n": 138,
+        "mean": 6.88
+      },
+      {
+        "group": "Germany",
+        "n": 516,
+        "mean": 6.85
+      },
+      {
+        "group": "United Kingdom of Great Britain and Northern Ireland",
+        "n": 322,
+        "mean": 6.8
+      },
+      {
+        "group": "France",
+        "n": 189,
+        "mean": 6.77
+      },
+      {
+        "group": "India",
+        "n": 281,
+        "mean": 6.56
+      },
+      {
+        "group": "Poland",
+        "n": 135,
+        "mean": 6.54
+      }
+    ]
+  },
+  "Q21": {
+    "trust_by_employment": [
+      {
+        "group": "Independent contractor, freelancer, or self-employed",
+        "n": 587,
+        "mean": 3.01
+      },
+      {
+        "group": "Retired",
+        "n": 76,
+        "mean": 2.99
+      },
+      {
+        "group": "Not employed",
+        "n": 204,
+        "mean": 2.91
+      },
+      {
+        "group": "Employed",
+        "n": 2875,
+        "mean": 2.88
+      },
+      {
+        "group": "Student",
+        "n": 305,
+        "mean": 2.75
+      }
+    ],
+    "trust_by_role": [
+      {
+        "group": "Developer, AI apps or physical AI",
+        "n": 42,
+        "mean": 3.29
+      },
+      {
+        "group": "AI/ML engineer",
+        "n": 59,
+        "mean": 3.25
+      },
+      {
+        "group": "Founder or entrepreneur",
+        "n": 51,
+        "mean": 3.24
+      },
+      {
+        "group": "Engineering manager",
+        "n": 108,
+        "mean": 3.18
+      },
+      {
+        "group": "Developer, front-end",
+        "n": 141,
+        "mean": 3.07
+      },
+      {
+        "group": "Data engineer",
+        "n": 64,
+        "mean": 3.05
+      },
+      {
+        "group": "DevOps engineer or professional",
+        "n": 79,
+        "mean": 3.03
+      },
+      {
+        "group": "Solutions engineer, implementation engineer, or forward-deployed engineer",
+        "n": 43,
+        "mean": 3.0
+      },
+      {
+        "group": "Senior executive (C-suite, VP, etc.)",
+        "n": 64,
+        "mean": 2.97
+      },
+      {
+        "group": "Architect, software or solutions",
+        "n": 317,
+        "mean": 2.92
+      }
+    ],
+    "sentiment_by_employment": [
+      {
+        "group": "Independent contractor, freelancer, or self-employed",
+        "n": 595,
+        "mean": 3.92
+      },
+      {
+        "group": "Retired",
+        "n": 80,
+        "mean": 3.91
+      },
+      {
+        "group": "Employed",
+        "n": 2918,
+        "mean": 3.66
+      },
+      {
+        "group": "Not employed",
+        "n": 200,
+        "mean": 3.64
+      },
+      {
+        "group": "Student",
+        "n": 313,
+        "mean": 3.3
+      }
+    ],
+    "sentiment_by_role": [
+      {
+        "group": "Developer, AI apps or physical AI",
+        "n": 40,
+        "mean": 4.2
+      },
+      {
+        "group": "Founder or entrepreneur",
+        "n": 50,
+        "mean": 4.18
+      },
+      {
+        "group": "Engineering manager",
+        "n": 105,
+        "mean": 4.05
+      },
+      {
+        "group": "AI/ML engineer",
+        "n": 57,
+        "mean": 4.02
+      },
+      {
+        "group": "Senior executive (C-suite, VP, etc.)",
+        "n": 63,
+        "mean": 4.02
+      },
+      {
+        "group": "Architect, software or solutions",
+        "n": 318,
+        "mean": 4.02
+      },
+      {
+        "group": "Retired",
+        "n": 44,
+        "mean": 3.8
+      },
+      {
+        "group": "Solutions engineer, implementation engineer, or forward-deployed engineer",
+        "n": 49,
+        "mean": 3.78
+      },
+      {
+        "group": "Developer, mobile",
+        "n": 109,
+        "mean": 3.74
+      },
+      {
+        "group": "Data engineer",
+        "n": 68,
+        "mean": 3.68
+      }
+    ],
+    "trust_employment_test": {
+      "h": 12.46,
+      "p": 0.029,
+      "significant": true,
+      "groups": 6
+    },
+    "trust_role_test": {
+      "h": 66.81,
+      "p": 0.00494,
+      "significant": true,
+      "groups": 41
+    },
+    "sentiment_employment_test": {
+      "h": 68.64,
+      "p": 1.96e-13,
+      "significant": true,
+      "groups": 6
+    }
+  },
+  "Q22": {
+    "candidates": {
+      "experience_short": {
+        "median_workexp": 12.0,
+        "median_yearscode": 15.0,
+        "under_5_share": 22.6
+      },
+      "ai_adoption": {
+        "daily_share": 92.9,
+        "favorable_share": 63.1,
+        "trust_high_share": 23.5,
+        "top_use": {
+          "Option": "Generating code in a familiar area",
+          "Count": 2562,
+          "Share of respondents %": 76.71
+        }
+      },
+      "pay_skew": {
+        "median": 79610,
+        "mean": 100199,
+        "ratio": 1.26,
+        "top_country": {
+          "group": "United States of America",
+          "n": 923,
+          "median": 150000,
+          "mean": 174764
+        },
+        "bottom_country": {
+          "group": "Spain",
+          "n": 111,
+          "median": 61413,
+          "mean": 72069
+        }
+      },
+      "satisfaction": {
+        "median": 7.0,
+        "mean": 6.93,
+        "share_7_plus": 67.0,
+        "employment_test": {
+          "h": 69.79,
+          "p": 2.51e-14,
+          "significant": true,
+          "groups": 5
+        },
+        "workexp_test": {
+          "rho": 0.122,
+          "p": 8.44e-19,
+          "n": 5218,
+          "significant": true
+        }
+      }
+    }
+  },
+  "imputation": {
+    "applied": false,
+    "summary": {},
+    "plan": []
+  },
+  "cleaning_log": [
+    {
+      "step": "Start",
+      "detail": "10,080 rows x 24 columns",
+      "rows_before": 10080,
+      "rows_after": 10080
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Age",
+      "detail": "1 value(s) standardised (spaces and letter case)",
+      "cells_changed": 1
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Country",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Education",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Employment",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Role",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "WorkExp",
+      "detail": "1 value(s) standardised (spaces and letter case)",
+      "cells_changed": 1
+    },
+    {
+      "step": "Text normalisation",
+      "column": "YearsCode",
+      "detail": "1 value(s) standardised (spaces and letter case)",
+      "cells_changed": 1
+    },
+    {
+      "step": "Text normalisation",
+      "column": "Industry",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "OrgSize",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "JobSat",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "ConvertedCompYearly",
+      "detail": "1 value(s) standardised (spaces and letter case)",
+      "cells_changed": 1
+    },
+    {
+      "step": "Text normalisation",
+      "column": "AIDaily",
+      "detail": "74 value(s) standardised (spaces and letter case)",
+      "cells_changed": 74
+    },
+    {
+      "step": "Text normalisation",
+      "column": "AISentiment",
+      "detail": "75 value(s) standardised (spaces and letter case)",
+      "cells_changed": 75
+    },
+    {
+      "step": "Text normalisation",
+      "column": "AITrust",
+      "detail": "73 value(s) standardised (spaces and letter case)",
+      "cells_changed": 73
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "Age",
+      "detail": "1 placeholder value(s) converted to missing",
+      "cells_changed": 1
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "Education",
+      "detail": "29 placeholder value(s) converted to missing",
+      "cells_changed": 29
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "Employment",
+      "detail": "26 placeholder value(s) converted to missing",
+      "cells_changed": 26
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "WorkExp",
+      "detail": "1 placeholder value(s) converted to missing",
+      "cells_changed": 1
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "YearsCode",
+      "detail": "1 placeholder value(s) converted to missing",
+      "cells_changed": 1
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "Industry",
+      "detail": "19 placeholder value(s) converted to missing",
+      "cells_changed": 19
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "OrgSize",
+      "detail": "30 placeholder value(s) converted to missing",
+      "cells_changed": 30
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "JobSat",
+      "detail": "25 placeholder value(s) converted to missing",
+      "cells_changed": 25
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "ConvertedCompYearly",
+      "detail": "1 placeholder value(s) converted to missing",
+      "cells_changed": 1
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "AIDaily",
+      "detail": "24 placeholder value(s) converted to missing",
+      "cells_changed": 24
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "AISentiment",
+      "detail": "31 placeholder value(s) converted to missing",
+      "cells_changed": 31
+    },
+    {
+      "step": "Unknown markers -> missing",
+      "column": "AITrust",
+      "detail": "29 placeholder value(s) converted to missing",
+      "cells_changed": 29
+    },
+    {
+      "step": "Type conversion",
+      "detail": "'WorkExp': text -> number (7553/7553 values converted, 0 could not be parsed and became missing)",
+      "rows_before": 10080,
+      "rows_after": 10080
+    },
+    {
+      "step": "Type conversion",
+      "detail": "'YearsCode': text -> number (7818/7819 values converted, 1 could not be parsed and became missing)",
+      "rows_before": 10080,
+      "rows_after": 10080
+    },
+    {
+      "step": "Type conversion",
+      "detail": "'JobSat': text -> number (5704/5704 values converted, 0 could not be parsed and became missing)",
+      "rows_before": 10080,
+      "rows_after": 10080
+    },
+    {
+      "step": "Type conversion",
+      "detail": "'ConvertedCompYearly': text -> number (4129/4129 values converted, 0 could not be parsed and became missing)",
+      "rows_before": 10080,
+      "rows_after": 10080
+    },
+    {
+      "step": "Plausibility rule",
+      "column": "WorkExp",
+      "detail": "17 value(s) outside [0, 60] set to missing",
+      "cells_changed": 17
+    },
+    {
+      "step": "Plausibility rule",
+      "column": "YearsCode",
+      "detail": "11 value(s) outside [0, 70] set to missing",
+      "cells_changed": 11
+    },
+    {
+      "step": "Plausibility rule",
+      "column": "ConvertedCompYearly",
+      "detail": "5 value(s) outside [1, 5000000] set to missing",
+      "cells_changed": 5
+    },
+    {
+      "step": "Drop duplicates",
+      "detail": "48 exact duplicate row(s) removed",
+      "rows_before": 10080,
+      "rows_after": 10032
+    },
+    {
+      "step": "Finish",
+      "detail": "10,032 rows x 24 columns (102,985 missing cells left)",
+      "rows_before": 10080,
+      "rows_after": 10032
+    }
+  ],
+  "dataset": {
+    "file": "so_survey_2026.csv",
+    "source": "Stack Overflow Developer Survey 2026 - Student Dataset sheet",
+    "rows_raw": 10080,
+    "rows_clean": 9992
+  },
+  "figures": {
+    "missing": "figures/missing.png",
+    "demographics": "figures/demographics.png",
+    "compensation": "figures/compensation.png",
+    "languages": "figures/languages.png",
+    "jobsat": "figures/jobsat.png",
+    "ai": "figures/ai.png"
+  }
+}

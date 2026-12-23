@@ -34,7 +34,23 @@ from src.schema import analyse_columns, column_profile
 
 DATA = os.path.join(ROOT, "data", "so_survey_2026.csv")
 FIG_DIR = os.path.join(ROOT, "docs", "figures")
-OUT = os.path.join(ROOT, "docs", "answers_data.json")
+IMPUTE = "--impute" in sys.argv
+OUT = os.path.join(ROOT, "docs", "answers_data.json" if IMPUTE else "answers_data_noimpute.json")
+
+# The imputation plan fills high-missing categorical columns with this label.
+# Questions about "the most common value" must not report that label as an answer,
+# so it is dropped from frequency tables and group comparisons and reported
+# separately as its own share.
+REPORT_DROP = "Not stated"
+
+
+def reportable(series: pd.Series) -> pd.Series:
+    return series[series.astype(str) != REPORT_DROP]
+
+
+def not_stated_share(series: pd.Series) -> float:
+    return pct((series.astype(str) == REPORT_DROP).sum(), series.notna().sum())
+
 
 AGE_BANDS = [
     "Under 18 years old", "18-24 years old", "25-34 years old", "35-44 years old",
@@ -168,6 +184,20 @@ def main() -> int:
     near_removed = int(near_mask.sum())
     clean = clean[~near_mask].reset_index(drop=True)
 
+    # Optional: fill every column the imputation rules can defend, each with a
+    # recorded reason. Without --impute the answers are computed on the people
+    # who answered, which is the other defensible choice.
+    imputation_records: list[dict] = []
+    imputation_summary: dict = {}
+    if IMPUTE:
+        from src.imputation import apply_imputation, build_imputation_plan, plan_summary
+
+        derived = [c for c in ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score") if c in clean.columns]
+        imputation_plan = build_imputation_plan(clean.drop(columns=derived))
+        clean, impute_log = apply_imputation(clean, imputation_plan)
+        imputation_records = imputation_plan.to_dict(orient="records")
+        imputation_summary = plan_summary(imputation_plan)
+
     answers["Q1"] = {
         "rows_raw": int(len(raw)),
         "columns_raw": int(len(raw_columns)),
@@ -246,13 +276,13 @@ def main() -> int:
     }
 
     # ---------------------------------------------------------------- Q6-Q11
-    age_counts = frequency_table(clean["Age"], 10)
-    country_counts = frequency_table(clean["Country"], 12)
-    education_counts = frequency_table(clean["Education"], 10)
-    employment_counts = frequency_table(clean["Employment"], 10)
-    role_counts = frequency_table(clean["Role"], 12)
-    industry_counts = frequency_table(clean["Industry"], 10)
-    orgsize_counts = frequency_table(clean["OrgSize"], 10)
+    age_counts = frequency_table(reportable(clean["Age"]), 10)
+    country_counts = frequency_table(reportable(clean["Country"]), 12)
+    education_counts = frequency_table(reportable(clean["Education"]), 10)
+    employment_counts = frequency_table(reportable(clean["Employment"]), 10)
+    role_counts = frequency_table(reportable(clean["Role"]), 12)
+    industry_counts = frequency_table(reportable(clean["Industry"]), 10)
+    orgsize_counts = frequency_table(reportable(clean["OrgSize"]), 10)
     jobsat = clean["JobSat"].dropna()
 
     answers["Q6"] = {
@@ -260,6 +290,8 @@ def main() -> int:
         "country": country_counts.to_dict(orient="records"),
         "country_count": int(clean["Country"].nunique()),
         "answered_age": int(clean["Age"].notna().sum()),
+        "not_stated_age": not_stated_share(clean["Age"]),
+        "not_stated_country": not_stated_share(clean["Country"]),
         "answered_country": int(clean["Country"].notna().sum()),
     }
     answers["Q7"] = {
@@ -267,6 +299,8 @@ def main() -> int:
         "employment": employment_counts.to_dict(orient="records"),
         "answered_education": int(clean["Education"].notna().sum()),
         "answered_employment": int(clean["Employment"].notna().sum()),
+        "not_stated_role": not_stated_share(clean["Role"]),
+        "not_stated_industry": not_stated_share(clean["Industry"]),
     }
     answers["Q8"] = {
         "role": role_counts.to_dict(orient="records"),
@@ -298,6 +332,7 @@ def main() -> int:
     answers["Q10"] = {
         "table": orgsize_counts.to_dict(orient="records"),
         "answered": int(clean["OrgSize"].notna().sum()),
+        "not_stated": not_stated_share(clean["OrgSize"]),
     }
 
     answers["Q11"] = {
@@ -335,6 +370,7 @@ def main() -> int:
 
     def comp_by(column: str, min_rows: int = 50) -> list[dict]:
         grouped = clean[[column, "ConvertedCompYearly"]].dropna()
+        grouped = grouped[grouped[column].astype(str) != REPORT_DROP]
         result = (
             grouped.groupby(column)["ConvertedCompYearly"]
             .agg(["count", "median", "mean"])
@@ -446,15 +482,16 @@ def main() -> int:
     # ---------------------------------------------------------------- Q20/Q21
     jobsat_workexp = spearman(clean, "JobSat", "WorkExp")
     jobsat_years = spearman(clean, "JobSat", "YearsCode")
-    jobsat_employment = kruskal(clean, "Employment", "JobSat")
-    jobsat_country = kruskal(clean, "Country", "JobSat")
+    comparable = clean[clean["Employment"].astype(str) != REPORT_DROP]
+    jobsat_employment = kruskal(comparable, "Employment", "JobSat")
+    jobsat_country = kruskal(comparable, "Country", "JobSat")
     emp_means = (
-        clean[["Employment", "JobSat"]].dropna()
+        clean[clean["Employment"].astype(str) != REPORT_DROP][["Employment", "JobSat"]].dropna()
         .groupby("Employment")["JobSat"].agg(["count", "mean", "median"])
         .query("count >= 50").sort_values("mean", ascending=False).round(2)
     )
     country_means = (
-        clean[["Country", "JobSat"]].dropna()
+        clean[clean["Country"].astype(str) != REPORT_DROP][["Country", "JobSat"]].dropna()
         .groupby("Country")["JobSat"].agg(["count", "mean"])
         .query("count >= 80").sort_values("mean", ascending=False).round(2)
     )
@@ -475,6 +512,7 @@ def main() -> int:
 
     def score_by(score_col: str, group_col: str, min_rows: int = 50) -> list[dict]:
         grouped = clean[[group_col, score_col]].dropna()
+        grouped = grouped[grouped[group_col].astype(str) != REPORT_DROP]
         table = grouped.groupby(group_col)[score_col].agg(["count", "mean"]).query("count >= @min_rows")
         return [
             {"group": str(i), "n": int(r["count"]), "mean": round(float(r["mean"]), 2)}
@@ -522,6 +560,11 @@ def main() -> int:
         }
     }
 
+    answers["imputation"] = {
+        "applied": IMPUTE,
+        "summary": imputation_summary,
+        "plan": imputation_records,
+    }
     answers["cleaning_log"] = cleaning_log
     answers["dataset"] = {
         "file": "so_survey_2026.csv",

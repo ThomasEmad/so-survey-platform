@@ -49,11 +49,11 @@
       "Employment",
       "Role",
       "Industry",
+      "OrgSize",
       "AIDaily",
       "AISentiment",
       "AITrust",
-      "Age",
-      "OrgSize"
+      "Age"
     ]
   },
   "Q2": {
@@ -230,7 +230,7 @@
     ],
     "columns_with_missing": 23,
     "overall_cells_missing_pct": 42.65,
-    "clean_overall_missing_pct": 43.31
+    "clean_overall_missing_pct": 34.81
   },
   "Q3": {
     "exact": 43,
@@ -435,50 +435,50 @@
     "age": [
       {
         "Value": "25-34 years old",
-        "Count": 2953,
-        "Share %": 30.81,
-        "Cumulative %": 30.81
+        "Count": 3359,
+        "Share %": 33.62,
+        "Cumulative %": 33.62
       },
       {
         "Value": "35-44 years old",
         "Count": 2579,
-        "Share %": 26.9,
-        "Cumulative %": 57.71
+        "Share %": 25.81,
+        "Cumulative %": 59.43
       },
       {
         "Value": "18-24 years old",
         "Count": 1487,
-        "Share %": 15.51,
-        "Cumulative %": 73.22
+        "Share %": 14.88,
+        "Cumulative %": 74.31
       },
       {
         "Value": "45-54 years old",
         "Count": 1283,
-        "Share %": 13.38,
-        "Cumulative %": 86.6
+        "Share %": 12.84,
+        "Cumulative %": 87.15
       },
       {
         "Value": "55-64 years old",
         "Count": 583,
-        "Share %": 6.08,
-        "Cumulative %": 92.68
+        "Share %": 5.83,
+        "Cumulative %": 92.98
       },
       {
         "Value": "Under 18 years old",
         "Count": 314,
-        "Share %": 3.28,
-        "Cumulative %": 95.96
+        "Share %": 3.14,
+        "Cumulative %": 96.12
       },
       {
         "Value": "65 years or older",
         "Count": 264,
-        "Share %": 2.75,
-        "Cumulative %": 98.71
+        "Share %": 2.64,
+        "Cumulative %": 98.76
       },
       {
         "Value": "Prefer not to say",
         "Count": 123,
-        "Share %": 1.28,
+        "Share %": 1.23,
         "Cumulative %": 99.99
       }
     ],
@@ -556,101 +556,105 @@
         "Cumulative %": 65.89
       }
     ],
-    "country_count": 140,
-    "answered_age": 9586,
-    "answered_country": 6706
+    "country_count": 141,
+    "answered_age": 9992,
+    "not_stated_age": 0.0,
+    "not_stated_country": 32.9,
+    "answered_country": 9992
   },
   "Q7": {
     "education": [
       {
         "Value": "Bachelor's degree (B.A., B.S., B.Eng., etc.)",
-        "Count": 3781,
-        "Share %": 40.2,
-        "Cumulative %": 40.2
+        "Count": 4367,
+        "Share %": 43.7,
+        "Cumulative %": 43.7
       },
       {
         "Value": "Master's degree (M.A., M.S., M.Eng., MBA, etc.)",
         "Count": 2408,
-        "Share %": 25.6,
-        "Cumulative %": 65.8
+        "Share %": 24.1,
+        "Cumulative %": 67.8
       },
       {
         "Value": "Some college/university study without earning a degree",
         "Count": 1167,
-        "Share %": 12.41,
-        "Cumulative %": 78.21
+        "Share %": 11.68,
+        "Cumulative %": 79.48
       },
       {
         "Value": "Secondary school (e.g. American high school, German Realschule or Gymnasium, etc.)",
         "Count": 754,
-        "Share %": 8.02,
-        "Cumulative %": 86.23
+        "Share %": 7.55,
+        "Cumulative %": 87.03
       },
       {
         "Value": "Professional degree (JD, MD, Ph.D, Ed.D, etc.)",
         "Count": 564,
-        "Share %": 6.0,
-        "Cumulative %": 92.23
+        "Share %": 5.64,
+        "Cumulative %": 92.67
       },
       {
         "Value": "Associate degree (A.A., A.S., etc.)",
         "Count": 294,
-        "Share %": 3.13,
-        "Cumulative %": 95.36
+        "Share %": 2.94,
+        "Cumulative %": 95.61
       },
       {
         "Value": "Primary/elementary school",
         "Count": 228,
-        "Share %": 2.42,
-        "Cumulative %": 97.78
+        "Share %": 2.28,
+        "Cumulative %": 97.89
       },
       {
         "Value": "Other, please specify",
         "Count": 210,
-        "Share %": 2.23,
-        "Cumulative %": 100.01
+        "Share %": 2.1,
+        "Cumulative %": 99.99
       }
     ],
     "employment": [
       {
         "Value": "Employed",
-        "Count": 6287,
-        "Share %": 65.82,
-        "Cumulative %": 65.82
+        "Count": 6727,
+        "Share %": 67.32,
+        "Cumulative %": 67.32
       },
       {
         "Value": "Independent contractor, freelancer, or self-employed",
         "Count": 1416,
-        "Share %": 14.82,
-        "Cumulative %": 80.64
+        "Share %": 14.17,
+        "Cumulative %": 81.49
       },
       {
         "Value": "Student",
         "Count": 963,
-        "Share %": 10.08,
-        "Cumulative %": 90.72
+        "Share %": 9.64,
+        "Cumulative %": 91.13
       },
       {
         "Value": "Not employed",
         "Count": 521,
-        "Share %": 5.45,
-        "Cumulative %": 96.17
+        "Share %": 5.21,
+        "Cumulative %": 96.34
       },
       {
         "Value": "Retired",
         "Count": 187,
-        "Share %": 1.96,
-        "Cumulative %": 98.13
+        "Share %": 1.87,
+        "Cumulative %": 98.21
       },
       {
         "Value": "I prefer not to say",
         "Count": 178,
-        "Share %": 1.86,
+        "Share %": 1.78,
         "Cumulative %": 99.99
       }
     ],
-    "answered_education": 9406,
-    "answered_employment": 9552
+    "answered_education": 9992,
+    "answered_employment": 9992,
+    "not_stated_role": 21.5,
+    "not_stated_industry": 42.7
   },
   "Q8": {
     "role": [
@@ -789,36 +793,36 @@
         "Cumulative %": 76.14
       }
     ],
-    "role_count": 41,
-    "industry_count": 23
+    "role_count": 42,
+    "industry_count": 24
   },
   "Q9": {
     "workexp": {
-      "n": 7462,
-      "mean": 14.19,
+      "n": 9992,
+      "mean": 13.63,
       "median": 12.0,
-      "std": 11.28,
+      "std": 9.8,
       "min": 1.0,
       "max": 60.0,
-      "q1": 5.0,
-      "q3": 20.0,
-      "share_under_5": 22.6
+      "q1": 7.0,
+      "q3": 17.0,
+      "share_under_5": 16.9
     },
     "yearscode": {
-      "n": 7725,
-      "mean": 17.28,
+      "n": 9992,
+      "mean": 16.76,
       "median": 15.0,
-      "std": 11.76,
+      "std": 10.39,
       "min": 0.0,
       "max": 68.0,
-      "q1": 8.0,
-      "q3": 25.0
+      "q1": 10.0,
+      "q3": 20.0
     },
     "gap": 3.0,
     "correlation": {
-      "rho": 0.858,
+      "rho": 0.753,
       "p": 0.0,
-      "n": 6886,
+      "n": 9992,
       "significant": true
     }
   },
@@ -879,73 +883,74 @@
         "Cumulative %": 99.99
       }
     ],
-    "answered": 6477
+    "answered": 9992,
+    "not_stated": 35.2
   },
   "Q11": {
-    "n": 5661,
-    "mean": 6.93,
+    "n": 9992,
+    "mean": 6.96,
     "median": 7.0,
-    "mode": 8.0,
-    "std": 2.17,
+    "mode": 7.0,
+    "std": 1.64,
     "distribution": [
       {
         "score": 0,
         "count": 77,
-        "percent": 1.4
+        "percent": 0.8
       },
       {
         "score": 1,
         "count": 64,
-        "percent": 1.1
+        "percent": 0.6
       },
       {
         "score": 2,
         "count": 139,
-        "percent": 2.5
+        "percent": 1.4
       },
       {
         "score": 3,
         "count": 237,
-        "percent": 4.2
+        "percent": 2.4
       },
       {
         "score": 4,
         "count": 215,
-        "percent": 3.8
+        "percent": 2.2
       },
       {
         "score": 5,
         "count": 441,
-        "percent": 7.8
+        "percent": 4.4
       },
       {
         "score": 6,
         "count": 697,
-        "percent": 12.3
+        "percent": 7.0
       },
       {
         "score": 7,
-        "count": 1155,
-        "percent": 20.4
+        "count": 5486,
+        "percent": 54.9
       },
       {
         "score": 8,
         "count": 1394,
-        "percent": 24.6
+        "percent": 14.0
       },
       {
         "score": 9,
         "count": 703,
-        "percent": 12.4
+        "percent": 7.0
       },
       {
         "score": 10,
         "count": 539,
-        "percent": 9.5
+        "percent": 5.4
       }
     ],
-    "share_7_plus": 67.0,
-    "share_5_or_less": 20.7
+    "share_7_plus": 81.3,
+    "share_5_or_less": 11.7
   },
   "Q12": {
     "n": 4085,
@@ -1139,9 +1144,9 @@
       },
       {
         "group": "11-20",
-        "n": 1229,
-        "median": 95000,
-        "mean": 118352
+        "n": 1517,
+        "median": 90982,
+        "mean": 112148
       },
       {
         "group": "20+",
@@ -1150,7 +1155,7 @@
         "mean": 131349
       }
     ],
-    "country_count_compared": 140
+    "country_count_compared": 141
   },
   "Q14": {
     "used": [
@@ -1788,124 +1793,152 @@
   },
   "Q20": {
     "workexp": {
-      "rho": 0.122,
-      "p": 8.44e-19,
-      "n": 5218,
+      "rho": 0.103,
+      "p": 3.62e-25,
+      "n": 9992,
       "significant": true
     },
     "yearscode": {
-      "rho": 0.111,
-      "p": 5.69e-16,
-      "n": 5254,
+      "rho": 0.105,
+      "p": 7.74e-26,
+      "n": 9992,
       "significant": true
     },
     "employment": {
-      "h": 69.79,
-      "p": 2.51e-14,
+      "h": 81.6,
+      "p": 3.88e-16,
       "significant": true,
-      "groups": 5
+      "groups": 6
     },
     "country": {
-      "h": 178.28,
-      "p": 1.86e-05,
+      "h": 301.0,
+      "p": 2.26e-18,
       "significant": true,
-      "groups": 108
+      "groups": 117
     },
     "employment_means": [
       {
         "group": "Independent contractor, freelancer, or self-employed",
-        "n": 942,
-        "mean": 7.24,
-        "median": 8.0
+        "n": 1416,
+        "mean": 7.16,
+        "median": 7.0
+      },
+      {
+        "group": "Retired",
+        "n": 187,
+        "mean": 7.12,
+        "median": 7.0
+      },
+      {
+        "group": "I prefer not to say",
+        "n": 178,
+        "mean": 7.0,
+        "median": 7.0
       },
       {
         "group": "Employed",
-        "n": 4277,
-        "mean": 6.9,
+        "n": 6727,
+        "mean": 6.93,
         "median": 7.0
       },
       {
         "group": "Student",
-        "n": 143,
-        "mean": 6.31,
+        "n": 963,
+        "mean": 6.9,
+        "median": 7.0
+      },
+      {
+        "group": "Not employed",
+        "n": 521,
+        "mean": 6.87,
         "median": 7.0
       }
     ],
     "country_means": [
       {
         "group": "Sweden",
-        "n": 108,
-        "mean": 7.62
+        "n": 126,
+        "mean": 7.53
       },
       {
         "group": "Canada",
-        "n": 211,
-        "mean": 7.3
+        "n": 266,
+        "mean": 7.24
       },
       {
         "group": "Brazil",
-        "n": 91,
-        "mean": 7.29
+        "n": 119,
+        "mean": 7.22
       },
       {
         "group": "Australia",
-        "n": 112,
-        "mean": 7.25
-      },
-      {
-        "group": "Spain",
-        "n": 120,
+        "n": 159,
         "mean": 7.18
       },
       {
+        "group": "Spain",
+        "n": 148,
+        "mean": 7.14
+      },
+      {
+        "group": "Czech Republic",
+        "n": 88,
+        "mean": 7.01
+      },
+      {
         "group": "Ukraine",
-        "n": 121,
-        "mean": 6.95
+        "n": 154,
+        "mean": 6.96
       },
       {
         "group": "Switzerland",
-        "n": 91,
-        "mean": 6.92
-      },
-      {
-        "group": "Netherlands",
-        "n": 136,
-        "mean": 6.91
+        "n": 108,
+        "mean": 6.94
       },
       {
         "group": "United States of America",
-        "n": 1129,
-        "mean": 6.91
+        "n": 1500,
+        "mean": 6.93
+      },
+      {
+        "group": "Netherlands",
+        "n": 169,
+        "mean": 6.93
       },
       {
         "group": "Italy",
-        "n": 138,
-        "mean": 6.88
+        "n": 165,
+        "mean": 6.9
       },
       {
         "group": "Germany",
-        "n": 516,
-        "mean": 6.85
+        "n": 629,
+        "mean": 6.88
       },
       {
         "group": "United Kingdom of Great Britain and Northern Ireland",
-        "n": 322,
-        "mean": 6.8
+        "n": 410,
+        "mean": 6.84
       },
       {
         "group": "France",
-        "n": 189,
-        "mean": 6.77
+        "n": 241,
+        "mean": 6.82
+      },
+      {
+        "group": "Austria",
+        "n": 82,
+        "mean": 6.76
       },
       {
         "group": "India",
-        "n": 281,
-        "mean": 6.56
+        "n": 417,
+        "mean": 6.7
       },
       {
         "group": "Poland",
-        "n": 135,
-        "mean": 6.54
+        "n": 160,
+        "mean": 6.61
       }
     ]
   },
@@ -1928,8 +1961,8 @@
       },
       {
         "group": "Employed",
-        "n": 2875,
-        "mean": 2.88
+        "n": 3052,
+        "mean": 2.89
       },
       {
         "group": "Student",
@@ -2002,7 +2035,7 @@
       },
       {
         "group": "Employed",
-        "n": 2918,
+        "n": 3097,
         "mean": 3.66
       },
       {
@@ -2069,20 +2102,20 @@
       }
     ],
     "trust_employment_test": {
-      "h": 12.46,
-      "p": 0.029,
+      "h": 12.13,
+      "p": 0.0331,
       "significant": true,
       "groups": 6
     },
     "trust_role_test": {
-      "h": 66.81,
-      "p": 0.00494,
+      "h": 68.48,
+      "p": 0.00453,
       "significant": true,
-      "groups": 41
+      "groups": 42
     },
     "sentiment_employment_test": {
-      "h": 68.64,
-      "p": 1.96e-13,
+      "h": 68.68,
+      "p": 1.93e-13,
       "significant": true,
       "groups": 6
     }
@@ -2092,7 +2125,7 @@
       "experience_short": {
         "median_workexp": 12.0,
         "median_yearscode": 15.0,
-        "under_5_share": 22.6
+        "under_5_share": 16.9
       },
       "ai_adoption": {
         "daily_share": 92.9,
@@ -2123,22 +2156,287 @@
       },
       "satisfaction": {
         "median": 7.0,
-        "mean": 6.93,
-        "share_7_plus": 67.0,
+        "mean": 6.96,
+        "share_7_plus": 81.3,
         "employment_test": {
-          "h": 69.79,
-          "p": 2.51e-14,
+          "h": 81.6,
+          "p": 3.88e-16,
           "significant": true,
-          "groups": 5
+          "groups": 6
         },
         "workexp_test": {
-          "rho": 0.122,
-          "p": 8.44e-19,
-          "n": 5218,
+          "rho": 0.103,
+          "p": 3.62e-25,
+          "n": 9992,
           "significant": true
         }
       }
     }
+  },
+  "imputation": {
+    "applied": true,
+    "summary": {
+      "columns": 23,
+      "filled": 10,
+      "left": 13,
+      "cells_filled": 23769,
+      "cells_left": 78761
+    },
+    "plan": [
+      {
+        "Column": "WebFrameworkHaveWorkedWith",
+        "Type": "multi-select",
+        "Missing": 6897,
+        "Missing %": 69.03,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 1691
+      },
+      {
+        "Column": "AIDaily",
+        "Type": "categorical",
+        "Missing": 6693,
+        "Missing %": 66.98,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "67.0% missing: filling more than half the column would replace the real distribution with an invented one, so it stays missing and every question on it is answered by the people who did answer.",
+        "Skew": NaN,
+        "Distinct": 5
+      },
+      {
+        "Column": "AIWorkCurrentlyUse",
+        "Type": "multi-select",
+        "Missing": 6652,
+        "Missing %": 66.57,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 2334
+      },
+      {
+        "Column": "CloudPlatHaveWorkedWith",
+        "Type": "multi-select",
+        "Missing": 6649,
+        "Missing %": 66.54,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 2986
+      },
+      {
+        "Column": "LanguagesWantToWorkWith",
+        "Type": "multi-select",
+        "Missing": 6562,
+        "Missing %": 65.67,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 2391
+      },
+      {
+        "Column": "DatabasesHaveWorkedWith",
+        "Type": "multi-select",
+        "Missing": 6315,
+        "Missing %": 63.2,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 1557
+      },
+      {
+        "Column": "DevIDEHaveWorkedWith",
+        "Type": "multi-select",
+        "Missing": 5915,
+        "Missing %": 59.2,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 2001
+      },
+      {
+        "Column": "ConvertedCompYearly",
+        "Type": "numeric",
+        "Missing": 5907,
+        "Missing %": 59.12,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "59.1% missing: filling more than half the column would replace the real distribution with an invented one, so it stays missing and every question on it is answered by the people who did answer.",
+        "Skew": 12.44,
+        "Distinct": 1794
+      },
+      {
+        "Column": "AITrust",
+        "Type": "categorical",
+        "Missing": 5712,
+        "Missing %": 57.17,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "57.2% missing: filling more than half the column would replace the real distribution with an invented one, so it stays missing and every question on it is answered by the people who did answer.",
+        "Skew": NaN,
+        "Distinct": 6
+      },
+      {
+        "Column": "LanguagesHaveWorkedWith",
+        "Type": "multi-select",
+        "Missing": 5640,
+        "Missing %": 56.45,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 3076
+      },
+      {
+        "Column": "AISentiment",
+        "Type": "categorical",
+        "Missing": 5621,
+        "Missing %": 56.26,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "56.3% missing: filling more than half the column would replace the real distribution with an invented one, so it stays missing and every question on it is answered by the people who did answer.",
+        "Skew": NaN,
+        "Distinct": 6
+      },
+      {
+        "Column": "Compensation",
+        "Type": "numeric",
+        "Missing": 5571,
+        "Missing %": 55.75,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "55.8% missing: filling more than half the column would replace the real distribution with an invented one, so it stays missing and every question on it is answered by the people who did answer.",
+        "Skew": 66.49,
+        "Distinct": 945
+      },
+      {
+        "Column": "AISelect",
+        "Type": "multi-select",
+        "Missing": 4627,
+        "Missing %": 46.31,
+        "Method": "left missing",
+        "Fill value": "",
+        "Why": "Multi-select column: an empty cell means the respondent did not answer this question, not that the data is missing. Filling it would invent people who use a technology they never named.",
+        "Skew": NaN,
+        "Distinct": 22
+      },
+      {
+        "Column": "JobSat",
+        "Type": "numeric",
+        "Missing": 4331,
+        "Missing %": 43.34,
+        "Method": "median",
+        "Fill value": "",
+        "Why": "Numeric and skewed low (skew -0.96): the mean is pulled by the tail, the median is not, so the median is the safer fill.",
+        "Skew": -0.96,
+        "Distinct": 11
+      },
+      {
+        "Column": "Industry",
+        "Type": "categorical",
+        "Missing": 4263,
+        "Missing %": 42.66,
+        "Method": "constant",
+        "Fill value": "Not stated",
+        "Why": "Categorical with 23 distinct values and 42.7% missing: filling with the most common value would push one category to 54% of the column. A separate 'Not stated' group keeps the real answers untouched and leaves the non-answers visible as their own group.",
+        "Skew": NaN,
+        "Distinct": 23
+      },
+      {
+        "Column": "OrgSize",
+        "Type": "range label",
+        "Missing": 3515,
+        "Missing %": 35.18,
+        "Method": "constant",
+        "Fill value": "Not stated",
+        "Why": "Categorical with 9 distinct values and 35.2% missing: filling with the most common value would push one category to 46% of the column. A separate 'Not stated' group keeps the real answers untouched and leaves the non-answers visible as their own group.",
+        "Skew": NaN,
+        "Distinct": 9
+      },
+      {
+        "Column": "Country",
+        "Type": "free text",
+        "Missing": 3286,
+        "Missing %": 32.89,
+        "Method": "constant",
+        "Fill value": "Not stated",
+        "Why": "Text with 140 distinct values and 32.9% missing: filling with the most common value would push one category to 48% of the column. A separate 'Not stated' group keeps the real answers untouched and leaves the non-answers visible as their own group.",
+        "Skew": NaN,
+        "Distinct": 140
+      },
+      {
+        "Column": "WorkExp",
+        "Type": "numeric",
+        "Missing": 2530,
+        "Missing %": 25.32,
+        "Method": "median",
+        "Fill value": "",
+        "Why": "Numeric and skewed high (skew +0.99): the mean is pulled by the tail, the median is not, so the median is the safer fill.",
+        "Skew": 0.99,
+        "Distinct": 57
+      },
+      {
+        "Column": "YearsCode",
+        "Type": "numeric",
+        "Missing": 2267,
+        "Missing %": 22.69,
+        "Method": "median",
+        "Fill value": "",
+        "Why": "Numeric and skewed high (skew +0.95): the mean is pulled by the tail, the median is not, so the median is the safer fill.",
+        "Skew": 0.95,
+        "Distinct": 67
+      },
+      {
+        "Column": "Role",
+        "Type": "categorical",
+        "Missing": 2145,
+        "Missing %": 21.47,
+        "Method": "constant",
+        "Fill value": "Not stated",
+        "Why": "Categorical with 41 distinct values and 21.5% missing: filling with the most common value would push one category to 44% of the column. A separate 'Not stated' group keeps the real answers untouched and leaves the non-answers visible as their own group.",
+        "Skew": NaN,
+        "Distinct": 41
+      },
+      {
+        "Column": "Education",
+        "Type": "categorical",
+        "Missing": 586,
+        "Missing %": 5.86,
+        "Method": "mode",
+        "Fill value": "",
+        "Why": "Categorical with 8 values and only 5.9% missing: filling with the most common value 'Bachelor's degree (B.A., B.S., B.Eng., etc.)' (40.2% of those who answered) keeps the distribution close to what it was.",
+        "Skew": NaN,
+        "Distinct": 8
+      },
+      {
+        "Column": "Employment",
+        "Type": "categorical",
+        "Missing": 440,
+        "Missing %": 4.4,
+        "Method": "mode",
+        "Fill value": "",
+        "Why": "Categorical with 6 values and only 4.4% missing: filling with the most common value 'Employed' (65.8% of those who answered) keeps the distribution close to what it was.",
+        "Skew": NaN,
+        "Distinct": 6
+      },
+      {
+        "Column": "Age",
+        "Type": "range label",
+        "Missing": 406,
+        "Missing %": 4.06,
+        "Method": "mode",
+        "Fill value": "",
+        "Why": "Categorical with 8 values and only 4.1% missing: filling with the most common value '25-34 years old' (30.8% of those who answered) keeps the distribution close to what it was.",
+        "Skew": NaN,
+        "Distinct": 8
+      }
+    ]
   },
   "cleaning_log": [
     {

@@ -1,0 +1,263 @@
+[
+  {
+    "question": "Q1",
+    "label": "Rows analysed",
+    "kind": "number",
+    "before": 9992,
+    "after": 9992,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q6",
+    "label": "Biggest age group (% of those who answered)",
+    "kind": "percent",
+    "before": 30.81,
+    "after": 33.62,
+    "delta": 2.81,
+    "change": "changed"
+  },
+  {
+    "question": "Q6",
+    "label": "Biggest age group",
+    "kind": "text",
+    "before": "25-34 years old",
+    "after": "25-34 years old",
+    "delta": "",
+    "change": "unchanged"
+  },
+  {
+    "question": "Q6",
+    "label": "Biggest country (% of those who answered)",
+    "kind": "percent",
+    "before": 22.37,
+    "after": 22.37,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q7",
+    "label": "Employed (% of those who answered)",
+    "kind": "percent",
+    "before": 65.82,
+    "after": 67.32,
+    "delta": 1.5,
+    "change": "changed"
+  },
+  {
+    "question": "Q8",
+    "label": "Full-stack developers (% of those who answered)",
+    "kind": "percent",
+    "before": 28.21,
+    "after": 28.21,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q9",
+    "label": "Median work experience (years)",
+    "kind": "number",
+    "before": 12.0,
+    "after": 12.0,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q9",
+    "label": "Median years of coding",
+    "kind": "number",
+    "before": 15.0,
+    "after": 15.0,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q9",
+    "label": "Share with under 5 years of experience (%)",
+    "kind": "percent",
+    "before": 22.6,
+    "after": 16.9,
+    "delta": -5.7,
+    "change": "changed"
+  },
+  {
+    "question": "Q10",
+    "label": "Biggest organisation size (% of those who answered)",
+    "kind": "percent",
+    "before": 17.18,
+    "after": 17.18,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q11",
+    "label": "Median job satisfaction",
+    "kind": "number",
+    "before": 7.0,
+    "after": 7.0,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q11",
+    "label": "Mean job satisfaction",
+    "kind": "number",
+    "before": 6.93,
+    "after": 6.96,
+    "delta": 0.03,
+    "change": "changed"
+  },
+  {
+    "question": "Q11",
+    "label": "Satisfied respondents (7 or more, %)",
+    "kind": "percent",
+    "before": 67.0,
+    "after": 81.3,
+    "delta": 14.3,
+    "change": "changed"
+  },
+  {
+    "question": "Q12",
+    "label": "Median annual pay (USD)",
+    "kind": "money",
+    "before": 79610,
+    "after": 79610,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q12",
+    "label": "Mean annual pay (USD)",
+    "kind": "money",
+    "before": 100199,
+    "after": 100199,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q13",
+    "label": "Median pay, highest country (USD)",
+    "kind": "money",
+    "before": 150000,
+    "after": 150000,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q13",
+    "label": "Median pay, lowest country (USD)",
+    "kind": "money",
+    "before": 13579,
+    "after": 13579,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q13",
+    "label": "Median pay, 20+ years of experience (USD)",
+    "kind": "money",
+    "before": 106384,
+    "after": 106384,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q14",
+    "label": "Most used language (% of those who answered)",
+    "kind": "percent",
+    "before": 62.16,
+    "after": 62.16,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q16",
+    "label": "Respondents who use no AI tools (%)",
+    "kind": "percent",
+    "before": 17.3,
+    "after": 17.3,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q17",
+    "label": "Daily AI users (% of those who answered)",
+    "kind": "percent",
+    "before": 92.9,
+    "after": 92.9,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q17",
+    "label": "Heavy AI users, 2+ hours a day (%)",
+    "kind": "percent",
+    "before": 54.7,
+    "after": 54.7,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q18",
+    "label": "Favourable towards AI (%)",
+    "kind": "percent",
+    "before": 63.1,
+    "after": 63.1,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q18",
+    "label": "Trust AI with important work (%)",
+    "kind": "percent",
+    "before": 23.5,
+    "after": 23.5,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q18",
+    "label": "Mean sentiment score (1-5)",
+    "kind": "number",
+    "before": 3.68,
+    "after": 3.68,
+    "delta": 0.0,
+    "change": "unchanged"
+  },
+  {
+    "question": "Q20",
+    "label": "Satisfaction vs experience (Spearman rho)",
+    "kind": "number",
+    "before": 0.122,
+    "after": 0.103,
+    "delta": -0.019,
+    "change": "changed"
+  },
+  {
+    "question": "Q20",
+    "label": "Satisfaction by employment (Kruskal-Wallis H)",
+    "kind": "number",
+    "before": 69.79,
+    "after": 81.6,
+    "delta": 11.81,
+    "change": "changed"
+  },
+  {
+    "question": "Q20",
+    "label": "Respondents in the satisfaction test",
+    "kind": "number",
+    "before": 5218,
+    "after": 9992,
+    "delta": 4774.0,
+    "change": "changed"
+  },
+  {
+    "question": "Q21",
+    "label": "Highest trust score by role (mean)",
+    "kind": "number",
+    "before": 3.29,
+    "after": 3.29,
+    "delta": 0.0,
+    "change": "unchanged"
+  }
+]

@@ -26,6 +26,7 @@ class CleaningPlan:
     auto_convert_types: bool = True
     convert_columns: dict[str, str] = field(default_factory=dict)  # column -> target type
     impute: dict[str, str] = field(default_factory=dict)  # column -> strategy
+    auto_impute: bool = False  # fill every column the imputation plan allows
     impute_values: dict[str, str] = field(default_factory=dict)  # column -> constant
     drop_rows_missing_pct: float | None = None  # drop rows above this % of missing
     drop_duplicates: bool = True
@@ -370,6 +371,37 @@ def apply_cleaning(
                     len(out),
                     len(out),
                     cells_changed=filled_before - filled_after,
+                )
+            )
+
+    # 8b. Automatic imputation: every column the plan can defend, with the reason
+    #     recorded for each one. Manual choices above win: a column already
+    #     handled by plan.impute is not filled twice.
+    if plan.auto_impute:
+        from .imputation import apply_imputation, build_imputation_plan, plan_summary
+
+        imputation_plan = build_imputation_plan(out)
+        out, impute_log = apply_imputation(out, imputation_plan)
+        summary = plan_summary(imputation_plan)
+        log.append(
+            _log(
+                "Automatic imputation",
+                f"{summary['filled']} column(s) filled ({summary['cells_filled']:,} cells), "
+                f"{summary['left']} left missing with a stated reason",
+                len(out),
+                len(out),
+                cells_changed=summary["cells_filled"],
+            )
+        )
+        for entry in impute_log:
+            log.append(
+                _log(
+                    f"Impute: {entry['method']}",
+                    f"'{entry['column']}': {entry['filled']:,} value(s) filled with "
+                    f"{entry['value']} - {entry['why']}",
+                    len(out),
+                    len(out),
+                    cells_changed=entry["filled"],
                 )
             )
 

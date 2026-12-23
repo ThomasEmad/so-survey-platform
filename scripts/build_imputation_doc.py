@@ -1,0 +1,323 @@
+"""Build the Arabic imputation document: the plan, the reasons, and what moved.
+
+Run:  python scripts/build_imputation_doc.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLAN = os.path.join(ROOT, "docs", "answers_data.json")
+MOVEMENT = os.path.join(ROOT, "docs", "answers_movement.json")
+HTML_OUT = os.path.join(ROOT, "docs", "imputation_ar.html")
+PDF_OUT = os.path.join(ROOT, "docs", "خطة-تعويض-القيم-الناقصة.pdf")
+
+CSS = """
+  @page { size: A4; margin: 13mm 11mm; }
+  * { box-sizing: border-box; }
+  html, body { background:#0E1117; }
+  body { color:#E6EDF3; margin:0;
+         font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;
+         font-size:10.5pt; line-height:1.75; }
+  .wrap { width:188mm; max-width:188mm; overflow:hidden; }
+  h1,h2,h3 { color:#4CC9F0; font-weight:700; margin:0 0 6px; }
+  h1 { font-size:24pt; } h2 { font-size:14pt; margin-top:16px; border-bottom:1px solid #21262D; padding-bottom:3px; }
+  h3 { font-size:11.5pt; color:#E6EDF3; }
+  p { margin:5px 0; overflow-wrap:anywhere; }
+  .cover { padding:26px 0 14px; border-bottom:2px solid #1F6FEB; margin-bottom:12px; }
+  .cover p { color:#8B949E; font-size:10.5pt; margin:3px 0; }
+  .lead { background:#161B22; border-right:4px solid #4CC9F0; padding:10px 14px; border-radius:8px; margin:10px 0; }
+  .lead b { color:#4CC9F0; }
+  .warn { background:#1C1408; border-right:3px solid #F1C40F; padding:9px 13px; border-radius:6px; margin:9px 0; }
+  .warn b { color:#F1C40F; }
+  .ok { background:#0C1A12; border-right:3px solid #2ECC71; padding:9px 13px; border-radius:6px; margin:9px 0; }
+  .ok b { color:#2ECC71; }
+  table { width:100%; border-collapse:collapse; margin:7px 0; font-size:8.4pt; page-break-inside:auto; table-layout:fixed; }
+  th { background:#0D1117; color:#4CC9F0; padding:4px 5px; text-align:right; border:1px solid #21262D; font-weight:700; }
+  td { padding:3px 5px; border:1px solid #21262D; vertical-align:top; word-break:break-word; overflow-wrap:anywhere; }
+  td.ltr { text-align:left; direction:ltr; }
+  tr:nth-child(even) td { background:#12161E; }
+  tr { page-break-inside:avoid; }
+  thead { display:table-header-group; }
+  code, .ltr { direction:ltr; unicode-bidi:embed; font-family:"DejaVu Sans Mono","DejaVu Sans",monospace; font-size:0.88em; }
+  ol li, ul li { margin-bottom:4px; }
+"""
+
+LATIN_RUN = re.compile(r"[A-Za-z][A-Za-z0-9_\.\+\#\-/&'’]*(?:\s+[A-Za-z0-9_\.\+\#\-/&'’]+)*")
+
+
+def wrap_latin(html: str) -> str:
+    html = html.replace("&nbsp;", "\u00a0")
+    head, sep, body = html.partition("</style>")
+    if not sep:
+        head, body = "", html
+    parts = re.split(r"(<[^>]+>)", body)
+    out, inside = [], 0
+    for part in parts:
+        if part.startswith("<"):
+            if re.match(r"<span[^>]*class=[\"']ltr", part) or re.match(r"<(code|pre)", part):
+                inside += 1
+            elif part in ("</span>", "</code>", "</pre>") and inside:
+                inside -= 1
+            out.append(part)
+        elif inside or not part.strip():
+            out.append(part)
+        else:
+            out.append(LATIN_RUN.sub(lambda m: f'<span class="ltr">{m.group(0)}</span>', part))
+    return head + sep + "".join(out)
+
+
+AR_LABELS = {
+    "Rows analysed": "عدد الصفوف اللي اتحللت",
+    "Biggest age group (% of those who answered)": "أكبر فئة عمرية (٪ من اللي جاوبوا)",
+    "Biggest age group": "أكبر فئة عمرية",
+    "Biggest country (% of those who answered)": "أكبر دولة (٪ من اللي جاوبوا)",
+    "Employed (% of those who answered)": "نسبة الموظفين (٪ من اللي جاوبوا)",
+    "Full-stack developers (% of those who answered)": "نسبة الـ full-stack (٪ من اللي جاوبوا)",
+    "Median work experience (years)": "وسيط سنين الخبرة",
+    "Median years of coding": "وسيط سنين الكود",
+    "Share with under 5 years of experience (%)": "نسبة أقل من 5 سنين خبرة (٪)",
+    "Biggest organisation size (% of those who answered)": "أكبر حجم شركة (٪ من اللي جاوبوا)",
+    "Median job satisfaction": "وسيط الرضا الوظيفي",
+    "Mean job satisfaction": "متوسط الرضا الوظيفي",
+    "Satisfied respondents (7 or more, %)": "نسبة الراضين 7 أو أكتر (٪)",
+    "Median annual pay (USD)": "وسيط المرتب السنوي (دولار)",
+    "Mean annual pay (USD)": "متوسط المرتب السنوي (دولار)",
+    "Median pay, highest country (USD)": "وسيط المرتب لأعلى دولة (دولار)",
+    "Median pay, lowest country (USD)": "وسيط المرتب لأقل دولة (دولار)",
+    "Median pay, 20+ years of experience (USD)": "وسيط مرتب 20+ سنة خبرة (دولار)",
+    "Most used language (% of those who answered)": "أكتر لغة استخدامًا (٪ من اللي جاوبوا)",
+    "Respondents who use no AI tools (%)": "نسبة اللي مش بيستخدموا AI (٪)",
+    "Daily AI users (% of those who answered)": "نسبة الاستخدام اليومي للـ AI (٪)",
+    "Heavy AI users, 2+ hours a day (%)": "نسبة الاستخدام الكثيف ساعتين+ (٪)",
+    "Favourable towards AI (%)": "نسبة النظرة الإيجابية للـ AI (٪)",
+    "Trust AI with important work (%)": "نسبة الثقة في مهام مهمة (٪)",
+    "Mean sentiment score (1-5)": "متوسط درجة الاتجاه (1-5)",
+    "Satisfaction vs experience (Spearman rho)": "ارتباط الرضا بالخبرة (Spearman)",
+    "Satisfaction by employment (Kruskal-Wallis H)": "اختبار الرضا حسب حالة العمل",
+    "Respondents in the satisfaction test": "عدد الردود في اختبار الرضا",
+    "Highest trust score by role (mean)": "أعلى ثقة حسب الدور (متوسط)",
+}
+
+WHY_MOVED = {
+    "Biggest age group (% of those who answered)":
+        "الفئة العمرية الأغلب اتعوّضت بالـ mode، فكل الـ 402 الناقصة دخلوا فيها — نسبتها بقت أعلى بطبيعة الاختيار ده.",
+    "Employed (% of those who answered)":
+        "نفس السبب: التعويض بالـ mode حطّ الـ 442 الناقصة في «Employed»، فالنسبة زادت 1.5 نقطة.",
+    "Share with under 5 years of experience (%)":
+        "المقام كبر: بعد تعويض الخبرة بالوسيط بقى كل الـ 9,992 صف داخلين في الحساب بدل 7,462.",
+    "Satisfied respondents (7 or more, %)":
+        "أوضح أثر: تعويض الرضا بالوسيط (7) حطّ كل الـ 4,354 الناقصة عند 7، فالنسبة قفزت من 67% لـ 81.3%. ده أهم رقم لازم تقوله بصراحة.",
+    "Mean job satisfaction":
+        "المتوسط اتحرك شوية بس (0.03) لأن القيم اتحطت عند الوسيط نفسه.",
+    "Satisfaction vs experience (Spearman rho)":
+        "الارتباط ضعف سنة صغيرة (0.122 → 0.103) لأن قيم كتير بقت ثابتة عند الوسيط، والقيم الثابتة بتقلل الارتباط.",
+    "Satisfaction by employment (Kruskal-Wallis H)":
+        "قيمة الاختبار كبرت (69.79 → 81.6) لأن حجم العينة كبر، والفرق نفسه فضل معنوي.",
+    "Respondents in the satisfaction test":
+        "كل الـ 9,992 صف دخلوا الاختبار بدل 5,218، وده اللي غيّر قيمة الاختبار.",
+}
+
+
+def arabic_reason(item: dict) -> str:
+    """Write the reason for one column in Arabic from the plan's own numbers."""
+    method = item["Method"]
+    share = item["Missing %"]
+    kind = item["Type"]
+    distinct = item.get("Distinct") or 0
+    skew = item.get("Skew")
+
+    if kind == "multi-select":
+        return ("اختيار متعدد: الخلية الفاضية معناها إن الشخص ما جاوبش على السؤال، "
+                "والتعويض كان هيخترع استخدام لتكنولوجيا ما ذكرهاش.")
+    if method == "left missing":
+        return (f"{share:.1f}% ناقصة: تعويض أكتر من نص العمود معناه إن أغلب القيم من عندنا، "
+                "فأي إحصاء عليه يبقى بلا معنى — فبنسيبها وبنحسب على اللي جاوبوا.")
+    if method == "median":
+        direction = "لليمين" if (skew or 0) > 0 else "للشمال"
+        return (f"رقمي ومنحرف {direction} (skew {skew:+.2f}): المتوسط بيتأثر بالقيم الشاذة، "
+                "والوسيط لأ — فالوسيط أدق تعويض.")
+    if method == "mean":
+        return (f"رقمي وقريب من التماثل (skew {skew:+.2f}): المتوسط واقع وسط التوزيع، "
+                "فمفيش سبب نسيب الوسيط وناخد المتوسط.")
+    if method == "mode":
+        return (f"فئوي فيه {distinct} قيمة وناقصه {share:.1f}% بس: التعويض بأكتر قيمة تكرارًا "
+                "مش هيقلب التوزيع.")
+    if method == "constant":
+        return (f"فئوي فيه {distinct} قيمة وناقصه {share:.1f}%: لو عوّضنا بأكتر قيمة كانت فئة واحدة "
+                "هتبلع العمود كله، فحطينا «Not stated» كمجموعة مستقلة تسيب الإجابات الحقيقية زي ما هي.")
+    return ""
+
+
+def fmt_num(value: float) -> str:
+    """Keep three decimals for values under 1 so 0.103 does not print as 0.1."""
+    if abs(value) < 1:
+        return f"{value:.3f}"
+    return f"{value:,.2f}"
+
+
+def main() -> int:
+    with open(PLAN, encoding="utf-8") as handle:
+        data = json.load(handle)
+    with open(MOVEMENT, encoding="utf-8") as handle:
+        movement = json.load(handle)
+
+    plan = data["imputation"]["plan"]
+    summary = data["imputation"]["summary"]
+
+    type_ar = {
+        "numeric": "رقمي",
+        "categorical": "فئوي",
+        "range label": "مدى",
+        "free text": "نص",
+        "multi-select": "اختيار متعدد",
+        "identifier": "معرّف",
+        "boolean": "منطقي",
+        "datetime": "تاريخ",
+    }
+    rows = []
+    for item in plan:
+        method = item["Method"]
+        method_ar = {
+            "median": "الوسيط (median)",
+            "mean": "المتوسط (mean)",
+            "mode": "القيمة الأكثر تكرارًا (mode)",
+            "constant": f"قيمة ثابتة: {item['Fill value']}",
+            "left missing": "نسيبها ناقصة",
+        }.get(method, method)
+        rows.append(
+            [
+                item["Column"],
+                type_ar.get(item["Type"], item["Type"]),
+                f"{item['Missing']:,}",
+                f"{item['Missing %']}%",
+                method_ar,
+                arabic_reason(item),
+            ]
+        )
+
+    def cell(value: str) -> str:
+        latin = not any("\u0600" <= ch <= "\u06FF" for ch in str(value))
+        return f'<td class="ltr">{value}</td>' if latin else f"<td>{value}</td>"
+
+    plan_html = ("<table><colgroup><col style='width:16%'><col style='width:11%'>"
+                 "<col style='width:6%'><col style='width:6%'><col style='width:13%'>"
+                 "<col style='width:48%'></colgroup><thead><tr>") + "".join(
+        f"<th>{h}</th>" for h in ["العمود", "النوع", "ناقص", "النسبة", "الطريقة", "السبب"]
+    ) + "</tr></thead><tbody>" + "".join(
+        "<tr>" + "".join(cell(c) for c in row) + "</tr>" for row in rows
+    ) + "</tbody></table>"
+
+    moved = [m for m in movement if m["change"] == "changed"]
+    moved_rows = []
+    for item in moved:
+        label = AR_LABELS.get(item["label"], item["label"])
+        before, after = item["before"], item["after"]
+        if isinstance(before, (int, float)) and isinstance(after, (int, float)):
+            delta = ("+" if item["delta"] > 0 else "") + fmt_num(item["delta"])
+            moved_rows.append([item["question"], label, fmt_num(before), fmt_num(after), delta])
+        else:
+            moved_rows.append([item["question"], label, str(before), str(after), "—"])
+    moved_html = "<table><thead><tr>" + "".join(
+        f"<th>{h}</th>" for h in ["السؤال", "الرقم", "قبل", "بعد", "الفرق"]
+    ) + "</tr></thead><tbody>" + "".join(
+        "<tr>" + "".join(cell(c) for c in row) + "</tr>" for row in moved_rows
+    ) + "</tbody></table>"
+
+    why_list = "".join(
+        f"<div class='step'><b>{AR_LABELS.get(m['label'], m['label'])}:</b> "
+        f"{WHY_MOVED.get(m['label'], '')}</div>"
+        for m in moved
+        if m["label"] in WHY_MOVED
+    )
+
+    multi = [p for p in plan if p["Method"] == "left missing" and p["Type"] == "multi-select"]
+    high = [p for p in plan if p["Method"] == "left missing" and p["Type"] != "multi-select"]
+
+    html = f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>خطة تعويض القيم الناقصة</title>
+<style>{CSS}</style></head><body><div class="wrap">
+
+<div class="cover">
+  <h1>تعويض القيم الناقصة</h1>
+  <p>خطة عمود بعمود، والسبب مكتوب لكل عمود — Stack Overflow Developer Survey 2026</p>
+  <p>{summary.get('columns', 0)} عمود فيه قيم ناقصة · {summary.get('filled', 0)} اتعوّضوا ({summary.get('cells_filled', 0):,} خلية) · {summary.get('left', 0)} سيبناها ناقصة بقرار</p>
+</div>
+
+<div class="lead">
+  <b>القاعدة اللي مشيت عليها:</b> التعويض اختراع لداتا مش موجودة، فمش كل عمود ينفع يتعوّض.
+  كل عمود واخد طريقة على قد حالته: نوعه، ونسبة الناقص فيه، وشكل توزيعه، وعدد قيمه المختلفة.
+  والعمود اللي التعويض فيه هيحرّف الإجابة، سيبته ناقص وكتبت السبب — عشان ده قرار تقدر تدافع عنه، مش سهو.
+</div>
+
+<h2>1. القواعد الخمسة</h2>
+<ol>
+  <li><b>عمود رقمي متماثل تقريبًا (skew أقل من 0.5):</b> نعوّض بالمتوسط (mean)، لأنه قريب من نص التوزيع.</li>
+  <li><b>عمود رقمي متطرف (skew أكبر):</b> نعوّض بالوسيط (median)، لأن المتوسط بيتأثر بالقيم الشاذة والوسيط لأ.</li>
+  <li><b>عمود فئوي ناقصه أقل من 10%:</b> نعوّض بالقيمة الأكثر تكرارًا (mode)، لأن الزيادة مش هتقلب التوزيع.</li>
+  <li><b>عمود فئوي ناقصه أكتر من 10%:</b> نحط قيمة ثابتة «Not stated» كمجموعة مستقلة، لأن التعويض بالـ mode كان هيحوّل فئة واحدة لأغلب العمود.</li>
+  <li><b>عمود متعدد الاختيار، أو أكتر من نصه فاضي، أو معرّف:</b> نسيبه ناقص، والسبب مكتوب في الجدول.</li>
+</ol>
+
+<h2>2. الخطة — عمود بعمود</h2>
+{plan_html}
+
+<h2>3. الأعمدة اللي سيبتها ناقصة — وليه</h2>
+<div class="warn">
+  <b>{len(multi)} أعمدة متعددة الاختيار</b> (زي <span class="ltr">LanguagesHaveWorkedWith</span> و<span class="ltr">DatabasesHaveWorkedWith</span>):
+  الخلية الفاضية هنا معناها «الشخص ده ما جاوبش على السؤال»، مش «البيانات ناقصة».
+  لو عوّضناها كنا هنخترع أشخاص بيستخدموا لغات ما كتبوهاش، وده بيضرب صحة كل سؤال عن اللغات وقواعد البيانات والأدوات.
+  فالقرار: تفضل ناقصة، وكل سؤال بيتحسب على اللي جاوبوا عليه — والنسبة بتتحسب على عددهم مش على كل الصفوف.
+</div>
+<div class="warn">
+  <b>{len(high)} أعمدة تانية</b> ناقصها أكتر من النص
+  ({'، '.join(f"<span class='ltr'>{p['Column']}</span> {p['Missing %']}%" for p in high[:5])} …):
+  تعويض أكتر من نص العمود معناه إن الغالبية العظمى من القيم دي من عندنا، وده يخلي أي إحصاء عليه بلا معنى.
+  سيبناها ناقصة، وكل رقم متعلق بيها (زي المرتب في Q12 و Q13، والـ AI في Q17 و Q18) محسوب على اللي جاوبوا فعلًا.
+</div>
+
+<h2>4. اللي اتغيّر في الإجابات بعد التعويض</h2>
+<p>من 29 رقم أساسي، <b>{len(moved)}</b> أرقام اتحركت والباقي زي ما هو. الجدول ده هو اللي تقوله لو حد سأل
+«ليه رقمك مختلف عن رقم زميلك؟» — الإجابة: لأننا عوّضنا، ودي الأرقام اللي اتحركت بالظبط.</p>
+{moved_html}
+<h3>ليه كل رقم اتحرك</h3>
+{why_list}
+
+<div class="ok">
+  <b>اللي ما اتحركش وليه:</b> كل أرقام اللغات وقواعد البيانات والأدوات والـ AI (Q14 إلى Q19) زي ما هي بالحرف،
+  لأن أعمدتها إما متعددة الاختيار أو أكتر من نصها فاضي، فما اتعوّضتش.
+  وأرقام المرتب (Q12 و Q13) ما اتحركتش لنفس السبب: عمود المرتب 59% منه فاضي.
+  وده بالظبط اللي بيخلي الإجابات قابلة للدفاع: الأرقام اللي على أعمدة معوّضة اتغيّرت بمقدار معروف وسببه واضح.
+</div>
+
+<h2>5. إزاي تعيدها بنفسك</h2>
+<div class="card">
+  <ol>
+    <li>في التطبيق: صفحة <b>Data Cleaning</b> ← قسم <b>8b. Automatic imputation</b> — الجدول بيظهر قبل التطبيق،
+    وبعدين علّم على «Apply this automatic imputation» واضغط Apply cleaning. اللوج بيسجّل كل عمود وطريقته وسببه.</li>
+    <li>من غير واجهة: <code>python scripts/answers.py --impute</code> بيحسب الإجابات على الداتا المعوّضة،
+    و<code>python scripts/answers.py</code> من غير العلامة بيحسبها على اللي جاوبوا بس.</li>
+    <li>و<code>python scripts/compare_answers.py</code> بيطلع جدول المقارنة اللي فوق.</li>
+  </ol>
+</div>
+
+</div></body></html>"""
+
+    html = wrap_latin(html)
+    with open(HTML_OUT, "w", encoding="utf-8") as handle:
+        handle.write(html)
+    subprocess.run(
+        ["google-chrome", "--headless=new", "--disable-gpu", "--no-sandbox",
+         "--no-pdf-header-footer", f"--print-to-pdf={PDF_OUT}", f"file://{HTML_OUT}"],
+        check=True, capture_output=True,
+    )
+    print(f"written {PDF_OUT} ({os.path.getsize(PDF_OUT)/1024:.0f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
