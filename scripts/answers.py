@@ -26,7 +26,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from app import CleaningPlan, apply_cleaning
+from app import is_text_column, CleaningPlan, apply_cleaning
 from app import DARK_BG, DARK_PANEL, DARK_TEXT, DARK_MUTED, PALETTE
 from app import frequency_table, multi_select_frequency
 from app import duplicate_report, formatting_report, mixed_format_report
@@ -156,7 +156,7 @@ def main() -> int:
     dups = duplicate_report(raw, ids)
     dup_suffix = int(raw["ResponseId"].astype(str).str.endswith("_DUP").sum())
     formatting = formatting_report(
-        raw, [c for c in raw.columns if raw[c].dtype == object and c != "ResponseId"
+        raw, [c for c in raw.columns if is_text_column(raw[c]) and c != "ResponseId"
               and profile_raw.set_index("Column").loc[c, "Detected role"] != "multi-select"]
     )
 
