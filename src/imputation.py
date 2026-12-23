@@ -151,7 +151,91 @@ def build_imputation_plan(
                 "Distinct": int(series.nunique(dropna=True)),
             }
         )
-    return pd.DataFrame(rows).sort_values("Missing %", ascending=False).reset_index(drop=True)
+    columns = ["Column", "Type", "Missing", "Missing %", "Method", "Fill value", "Why", "Skew", "Distinct"]
+    if not rows:
+        return pd.DataFrame(columns=columns)
+    return pd.DataFrame(rows)[columns].sort_values("Missing %", ascending=False).reset_index(drop=True)
+
+
+METHOD_CHOICES = [METHOD_MEDIAN, METHOD_MEAN, METHOD_MODE, METHOD_CONSTANT, METHOD_LEFT]
+
+
+def reason_for_method(
+    series: pd.Series,
+    role: str,
+    missing_share: float,
+    method: str,
+    constant: str = CONSTANT_TEXT,
+) -> str:
+    """Explain a method that may not be the recommended one.
+
+    The user is allowed to overrule the recommendation, so the sentence has to
+    follow the choice on screen: a column switched to mean must not still be
+    described as a median fill.
+    """
+    values = series.dropna()
+    if method in ("none", METHOD_LEFT):
+        if role == ROLE_MULTI:
+            return (
+                "Left missing: an empty cell in a multi-select column means the respondent did "
+                "not answer, so filling it would invent choices."
+            )
+        if missing_share > MAX_IMPUTABLE_SHARE:
+            return (
+                f"Left missing: {missing_share:.1f}% of the column is empty, so filling it would "
+                "replace the real distribution with an invented one."
+            )
+        return f"Left missing by choice; the questions on this column use the {int(values.count()):,} answers that exist."
+
+    if method == METHOD_MEDIAN:
+        skew = _skew(series)
+        note = "" if abs(skew) >= SYMMETRIC_SKEW else " Note: this column is close to symmetric, so the mean would be just as fair."
+        return f"Median: the column is skewed ({skew:+.2f}), so the mean would be pulled by the tail and the median would not.{note}"
+    if method == METHOD_MEAN:
+        skew = _skew(series)
+        note = "" if abs(skew) < SYMMETRIC_SKEW else " Note: this column is skewed, so the median is usually the safer fill."
+        return f"Mean: with skew {skew:+.2f} the mean sits near the middle of the distribution.{note}"
+    if method == METHOD_MODE:
+        mode = values.mode()
+        share = float((values == mode.iloc[0]).mean() * 100) if not mode.empty else 0.0
+        label = mode.iloc[0] if not mode.empty else "-"
+        return f"Mode: '{label}' is the most common value ({share:.1f}% of those who answered), so filling keeps the shape of the column."
+    if method == METHOD_CONSTANT:
+        return (
+            f"Constant '{constant}': the non-answers stay visible as their own group instead of "
+            "being poured into an existing category."
+        )
+    return ""
+
+
+def rebuild_plan_reasons(df: pd.DataFrame, plan: pd.DataFrame, constant: str = CONSTANT_TEXT) -> pd.DataFrame:
+    """Recompute the reason and the fill value of every row from its current method."""
+    out = plan.copy()
+    if out.empty:
+        return out
+    reasons, values = [], []
+    for _, row in out.iterrows():
+        column, method = row["Column"], row["Method"]
+        if column not in df.columns:
+            reasons.append(row.get("Why", ""))
+            values.append(row.get("Fill value", ""))
+            continue
+        series = df[column]
+        share = float(series.isna().mean() * 100)
+        reasons.append(reason_for_method(series, row["Type"], share, method, constant))
+        if method == METHOD_CONSTANT:
+            values.append(row.get("Fill value") or constant)
+        elif method in (METHOD_MEDIAN, METHOD_MEAN, METHOD_MODE):
+            filled = fill_value(series, method, constant)
+            if isinstance(filled, (int, float, np.floating)):
+                values.append(round(float(filled), 3))
+            else:
+                values.append("" if filled is None else str(filled))
+        else:
+            values.append("")
+    out["Why"] = reasons
+    out["Fill value"] = values
+    return out
 
 
 def fill_value(series: pd.Series, method: str, constant: str = CONSTANT_TEXT):
@@ -189,7 +273,11 @@ def apply_imputation(
             {
                 "column": column,
                 "method": method,
-                "value": str(value),
+                "value": (
+                    str(round(float(value), 3))
+                    if isinstance(value, (int, float, np.floating)) and not isinstance(value, bool)
+                    else str(value)
+                ),
                 "filled": before - after,
                 "why": row["Why"],
             }

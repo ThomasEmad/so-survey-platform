@@ -44,9 +44,25 @@ def render(df: pd.DataFrame) -> None:
     st.header("Data Explorer")
     profile = analyse_columns(df)
 
-    tab_shape, tab_types, tab_rows, tab_stats, tab_filter = st.tabs(
-        ["Shape", "Columns & types", "First & last rows", "Descriptive statistics", "Filter rows"]
+    tab_shape, tab_roles, tab_types, tab_rows, tab_stats, tab_filter = st.tabs(
+        ["Shape", "Column roles", "Columns & types", "First & last rows", "Descriptive statistics", "Filter rows"]
     )
+
+    with tab_roles:
+        st.caption(
+            "How the app classified every column from its values. Every other page reads these "
+            "roles, which is why nothing breaks when the dataset changes."
+        )
+        groups = {
+            "Numeric (can be averaged and scaled)": profile["numeric"],
+            "Categorical (can be counted and grouped)": profile["categorical"],
+            "Multi-select (a;b;c, split before counting)": profile["multi_select"],
+            "Datetime": profile["datetime"],
+            "Identifier (excluded from statistics)": profile["ids"],
+        }
+        for label, columns in groups.items():
+            st.write(f"**{label}** — {len(columns)}")
+            st.write(", ".join(f"`{c}`" for c in columns) if columns else "_none in this dataset_")
 
     with tab_shape:
         left, right = st.columns(2)

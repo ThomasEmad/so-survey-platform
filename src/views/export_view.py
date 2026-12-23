@@ -33,7 +33,45 @@ def render(df: pd.DataFrame) -> None:
     )
     st.caption(f"{len(df):,} rows x {df.shape[1]} columns.")
 
-    st.subheader("2. Analysis report (PDF)")
+    st.subheader("2. Analysis workbook (Excel, several sheets)")
+    st.caption(
+        "One workbook with the cleaned data, the quality tables, the statistics and the "
+        "imputation plan on separate sheets, so the numbers can be checked sheet by sheet."
+    )
+    if st.button("Build the workbook"):
+        import io as _io
+
+        from ..imputation import build_imputation_plan
+        from ..profiling import missing_table as _missing
+
+        buffer = _io.BytesIO()
+        with pd.ExcelWriter(buffer, engine="xlsxwriter") as writer:
+            df.to_excel(writer, index=False, sheet_name="Cleaned data")
+            _missing(df).to_excel(writer, index=False, sheet_name="Missing values")
+            numeric_summary(df, profile["numeric"]).to_excel(
+                writer, index=False, sheet_name="Statistics"
+            )
+            plan_table = build_imputation_plan(df, profile["profile"])
+            (plan_table if not plan_table.empty else pd.DataFrame({"note": ["no missing values"]})).to_excel(
+                writer, index=False, sheet_name="Imputation plan"
+            )
+            log = st.session_state.get("cleaning_log") or []
+            (pd.DataFrame(log) if log else pd.DataFrame({"note": ["no cleaning applied"]})).to_excel(
+                writer, index=False, sheet_name="Cleaning log"
+            )
+            profile["profile"].to_excel(writer, index=False, sheet_name="Column roles")
+        st.session_state["workbook"] = buffer.getvalue()
+        st.success("Workbook built.")
+    if st.session_state.get("workbook"):
+        st.download_button(
+            "Download the workbook (.xlsx)",
+            data=st.session_state["workbook"],
+            file_name="analysis_workbook.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary",
+        )
+
+    st.subheader("3. Analysis report (PDF)")
     st.caption(
         "One PDF containing the overview, the quality findings, the statistics and the "
         "charts that were generated in this session."
@@ -90,7 +128,7 @@ def render(df: pd.DataFrame) -> None:
             type="primary",
         )
 
-    st.subheader("3. Charts")
+    st.subheader("4. Charts")
     figures = st.session_state.get("figures") or {}
     if figures:
         st.write(f"{len(figures)} chart(s) were generated on the Visualization page.")
@@ -103,7 +141,7 @@ def render(df: pd.DataFrame) -> None:
     else:
         st.info("No charts yet. Generate some on the Visualization page first.")
 
-    st.subheader("4. Quality tables")
+    st.subheader("5. Quality tables")
     quality = st.session_state.get("quality_raw")
     if quality:
         for name, table in [

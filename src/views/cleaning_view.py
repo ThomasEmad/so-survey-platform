@@ -60,6 +60,9 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
             "These are converted to real missing values. Genuine survey options such as "
             "'Prefer not to say' should stay in the list only if you treat them as no answer."
         )
+        plan.repair_junk = st.checkbox(
+            "Also repair placeholder junk ('?', '-', '#N/A')", value=True, key="repair_junk"
+        )
 
     with st.expander("4. Data types", expanded=False):
         plan.auto_convert_types = st.checkbox(
@@ -128,22 +131,47 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
             "group when filling the mode would flood one category, and left missing when "
             "more than half the column is empty or the column is a multi-select."
         )
-        from ..imputation import build_imputation_plan, plan_summary
+        from ..imputation import METHOD_CHOICES, build_imputation_plan, plan_summary, rebuild_plan_reasons
 
         auto_plan = build_imputation_plan(df, profile)
         if auto_plan.empty:
             st.info("No missing values in this dataset.")
         else:
-            summary = plan_summary(auto_plan)
+            st.write(
+                "Nothing is applied yet. Change any method below and the reason and the fill value "
+                "update to match your choice; Apply uses exactly what is on screen."
+            )
+            editable = auto_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill value"]].copy()
+            # One text column, or the table mixes floats and strings and the grid fails to render.
+            editable["Fill value"] = editable["Fill value"].astype(str)
+            edited = st.data_editor(
+                editable,
+                width="stretch",
+                height=320,
+                hide_index=True,
+                disabled=["Column", "Type", "Missing", "Missing %"],
+                column_config={
+                    "Method": st.column_config.SelectboxColumn(
+                        "Method", options=METHOD_CHOICES, required=True,
+                        help="The recommendation is the default; change it and the reason follows.",
+                    ),
+                },
+                key="imputation_editor",
+            )
+            edited = rebuild_plan_reasons(df, edited)
+            edited["Fill value"] = edited["Fill value"].astype(str)
+            st.write("**Chosen method and reason** — this is exactly what Apply will do:")
+            st.dataframe(edited[["Column", "Method", "Fill value", "Why"]], width="stretch", height=260)
+            summary = plan_summary(edited)
             st.write(
                 f"{summary['columns']} column(s) with missing values: "
                 f"{summary['filled']} will be filled ({summary['cells_filled']:,} cells), "
                 f"{summary['left']} left missing on purpose."
             )
-            st.dataframe(auto_plan, width="stretch", height=260)
             plan.auto_impute = st.checkbox(
-                "Apply this automatic imputation", value=False, key="auto_impute"
+                "Apply this imputation plan", value=False, key="auto_impute"
             )
+            st.session_state["edited_imputation_plan"] = edited if plan.auto_impute else None
 
     with st.expander("9. Outliers (IQR method)", expanded=True):
         plan.outlier_action = st.selectbox(

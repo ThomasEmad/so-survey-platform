@@ -23,6 +23,7 @@ class CleaningPlan:
     normalise_text: bool = True
     case_mode: str = "canonical"  # canonical | lower | upper | keep
     unknown_markers: list[str] = field(default_factory=list)
+    repair_junk: bool = False  # placeholders such as '?', '-', '#N/A' become missing
     auto_convert_types: bool = True
     convert_columns: dict[str, str] = field(default_factory=dict)  # column -> target type
     impute: dict[str, str] = field(default_factory=dict)  # column -> strategy
@@ -46,6 +47,43 @@ def _log(step: str, detail: str, rows_before: int, rows_after: int, **extra) -> 
     }
     entry.update(extra)
     return entry
+
+
+JUNK_PLACEHOLDERS = {
+    "-", "--", "---", "?", "??", "n/a", "n.a.", "na", "none", "null", "nan",
+    "#n/a", "#value!", ".", "..", "unknown?",
+}
+
+
+def repair_junk_values(
+    df: pd.DataFrame, columns: list[str] | None = None
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Turn placeholder junk ('?', '-', '#N/A') into real missing values.
+
+    A dash in a text column is almost never a category: it is how a person
+    writes "nothing here". Left alone it becomes its own category and shows up
+    in every frequency table.
+    """
+    out = df.copy()
+    log: list[dict] = []
+    target = columns or [c for c in out.columns if out[c].dtype == object]
+    for col in target:
+        if out[col].dtype != object:
+            continue
+        keys = out[col].astype(str).str.strip().str.lower()
+        mask = keys.isin(JUNK_PLACEHOLDERS) & out[col].notna()
+        count = int(mask.sum())
+        if count:
+            out.loc[mask, col] = np.nan
+            log.append(
+                {
+                    "step": "Junk value repair",
+                    "column": col,
+                    "detail": f"{count} placeholder value(s) such as '?' or '-' set to missing",
+                    "cells_changed": count,
+                }
+            )
+    return out, log
 
 
 def convert_column(series: pd.Series, target: str) -> pd.Series:
@@ -294,6 +332,11 @@ def apply_cleaning(
                     )
                 )
 
+    # 2b. Placeholder junk becomes missing values.
+    if plan.repair_junk:
+        out, junk_log = repair_junk_values(out)
+        log.extend(junk_log)
+
     # 3. Unknown markers become missing values.
     if plan.unknown_markers:
         out, marker_log = replace_unknown_markers(out, plan.unknown_markers)
@@ -378,9 +421,29 @@ def apply_cleaning(
     #     recorded for each one. Manual choices above win: a column already
     #     handled by plan.impute is not filled twice.
     if plan.auto_impute:
-        from .imputation import apply_imputation, build_imputation_plan, plan_summary
+        from .imputation import apply_imputation, build_imputation_plan, plan_summary, rebuild_plan_reasons
 
+        import streamlit as st
+
+        # The plan on screen wins: same columns, but the method the user picked.
+        # Reasons and fill values are recomputed on the data being filled, because
+        # cleaning changes the missing counts the plan was first built from.
         imputation_plan = build_imputation_plan(out)
+        edited_plan = st.session_state.get("edited_imputation_plan")
+        if edited_plan is not None and not edited_plan.empty and not imputation_plan.empty:
+            chosen = {str(row["Column"]): row for _, row in edited_plan.iterrows()}
+            rows = []
+            for _, row in imputation_plan.iterrows():
+                picked = chosen.get(str(row["Column"]))
+                merged = row.copy()
+                if picked is not None:
+                    merged["Method"] = picked["Method"]
+                    if "Fill value" in picked and picked["Method"] == "constant":
+                        merged["Fill value"] = picked["Fill value"]
+                rows.append(merged)
+            import pandas as pd
+
+            imputation_plan = rebuild_plan_reasons(out, pd.DataFrame(rows))
         out, impute_log = apply_imputation(out, imputation_plan)
         summary = plan_summary(imputation_plan)
         log.append(

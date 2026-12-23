@@ -86,5 +86,6 @@ SECTIONS = [
     "Exploratory Analysis",
     "Visualization",
     "Preprocessing",
+    "Modelling (extra)",
     "Export & Download",
 ]

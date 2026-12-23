@@ -11,7 +11,7 @@ from __future__ import annotations
 import streamlit as st
 
 from src.config import APP_NAME, APP_SUBTITLE, SECTIONS
-from src.ui import current_df, has_data, init_state, load_demo, sidebar_upload
+from src.ui import auto_run_block, current_df, has_data, init_state, load_demo, sidebar_upload
 
 
 def _requested_section() -> str | None:
@@ -27,6 +27,7 @@ from src.views import (
     eda_view,
     explorer,
     export_view,
+    modeling_view,
     preprocessing_view,
     visualization,
 )
@@ -38,6 +39,7 @@ VIEWS = {
     "Exploratory Analysis": eda_view.render,
     "Visualization": visualization.render,
     "Preprocessing": preprocessing_view.render,
+    "Modelling (extra)": modeling_view.render,
     "Export & Download": export_view.render,
 }
 
@@ -54,6 +56,15 @@ def welcome_screen() -> None:
     if st.button("Load the bundled Stack Overflow dataset", type="primary"):
         load_demo()
         st.rerun()
+    st.caption(
+        "After loading, the first control on the page runs the whole recommended pipeline "
+        "on the file with one press."
+    )
+    st.caption(
+        "Other bundled datasets are in the sidebar: tips, penguins and flights. "
+        "They share no column with the survey, which is the quickest way to show "
+        "that the application does not depend on any particular dataset."
+    )
 
     st.markdown(
         """
@@ -106,6 +117,8 @@ def main() -> None:
         "Every section works on the loaded file. Clean the data first if you want the "
         "later sections to use the cleaned version."
     )
+
+    auto_run_block()
 
     df = current_df()
     try:

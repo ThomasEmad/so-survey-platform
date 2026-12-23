@@ -51,6 +51,7 @@ def load_into_state(file_bytes: bytes, filename: str, sheet: str | None = None) 
     st.session_state["quality_clean"] = None
     st.session_state["figures"] = {}
     st.session_state["answers"] = []
+    st.session_state["auto_result"] = None
 
 
 def reset_cleaning() -> None:
@@ -62,6 +63,10 @@ def reset_cleaning() -> None:
 def sidebar_upload() -> None:
     """The uploader and sheet picker that every page depends on."""
     st.sidebar.header("Dataset")
+    demo_choice = st.sidebar.selectbox("Bundled dataset", list(DEMO_DATASETS), key="demo_choice")
+    if st.sidebar.button("Load the bundled dataset"):
+        load_demo(demo_choice)
+        st.rerun()
     uploaded = st.sidebar.file_uploader("Upload CSV or Excel", type=["csv", "txt", "tsv", "xlsx", "xlsm", "xls"])
     if uploaded is not None:
         data = uploaded.getvalue()
@@ -101,14 +106,29 @@ def sidebar_upload() -> None:
             st.rerun()
 
 
-def load_demo() -> None:
-    """Load the bundled Stack Overflow sample so the app opens with data."""
+DEMO_DATASETS = {
+    "Stack Overflow Developer Survey 2026 (10,080 rows, 24 columns)": "so_survey_2026.csv",
+    "Tips (244 rows, 7 columns)": "demo/tips.csv",
+    "Palmer penguins (344 rows, 7 columns)": "demo/penguins.csv",
+    "Flights (144 rows, 3 columns)": "demo/flights.csv",
+}
+
+
+def load_demo(name: str | None = None) -> None:
+    """Load one of the bundled datasets.
+
+    The point of the extra demos is to show, in front of an audience, that the
+    same code handles a completely different table: three of these have nothing
+    in common with the survey.
+    """
     import os
 
-    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "so_survey_2026.csv")
+    data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+    filename = DEMO_DATASETS.get(name or "", "so_survey_2026.csv")
+    path = os.path.join(data_dir, filename)
     if os.path.exists(path):
         with open(path, "rb") as handle:
-            load_into_state(handle.read(), "so_survey_2026.csv")
+            load_into_state(handle.read(), os.path.basename(filename))
 
 
 def columns_for(role: str, df: pd.DataFrame | None = None) -> list[str]:
@@ -116,6 +136,59 @@ def columns_for(role: str, df: pd.DataFrame | None = None) -> list[str]:
     if df is None:
         return []
     return analyse_columns(df)[role]
+
+
+def auto_run_block() -> None:
+    """The one-click control: run the whole recommended pipeline on the loaded file."""
+    from .auto_pipeline import run_auto_pipeline
+
+    raw = st.session_state.get("df_raw")
+    if raw is None:
+        return
+
+    box = st.container(border=True)
+    with box:
+        left, right = st.columns([2, 3])
+        with left:
+            pressed = st.button(
+                "Run the full automatic pass",
+                type="primary",
+                help=(
+                    "Detect the problems, clean them, apply the imputation plan and hand the "
+                    "cleaned data to every other page. No choices needed."
+                ),
+            )
+        with right:
+            st.caption(
+                "One press: detect what is wrong, fix it, fill what can be defended, and leave "
+                "the rest missing with a reason. Every page after this reads the cleaned data."
+            )
+        if pressed:
+            with st.spinner("Running the automatic pass..."):
+                result = run_auto_pipeline(raw)
+            st.session_state["df_clean"] = result["df"]
+            st.session_state["cleaning_log"] = result["log"]
+            st.session_state["auto_result"] = result
+            st.session_state["quality_raw"] = None
+            st.session_state["quality_clean"] = None
+            st.rerun()
+
+        result = st.session_state.get("auto_result")
+        if result and not result["summary"].get("failed"):
+            summary = result["summary"]
+            metrics = st.columns(4)
+            metrics[0].metric("Rows", f"{summary['rows_after']:,}", f"-{summary['rows_removed']:,}")
+            metrics[1].metric("Cells filled", f"{summary['cells_filled']:,}")
+            metrics[2].metric("Columns imputed", summary["columns_filled"])
+            metrics[3].metric("Left missing on purpose", summary["columns_left"])
+            with st.expander("What the automatic pass did (full log)", expanded=False):
+                st.dataframe(pd.DataFrame(result["log"]), width="stretch")
+                if result["skipped"]:
+                    st.write("**Left alone, with the reason**")
+                    st.dataframe(pd.DataFrame(result["skipped"]), width="stretch")
+        elif result and result["summary"].get("failed"):
+            st.error("The automatic pass could not finish on this file. Nothing was changed.")
+            st.dataframe(pd.DataFrame(result["log"]), width="stretch")
 
 
 def metric_row(items: list[tuple[str, str]]) -> None:

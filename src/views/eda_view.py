@@ -25,8 +25,8 @@ def render(df: pd.DataFrame) -> None:
     numeric, categorical = profile["numeric"], profile["categorical"]
     multi = profile["multi_select"]
 
-    tab_stats, tab_freq, tab_group, tab_corr, tab_rel = st.tabs(
-        ["Statistics", "Frequency", "Group by", "Correlation", "Relationships"]
+    tab_stats, tab_freq, tab_group, tab_corr, tab_rel, tab_target = st.tabs(
+        ["Statistics", "Frequency", "Group by", "Correlation", "Relationships", "Target analysis"]
     )
 
     with tab_stats:
@@ -97,6 +97,47 @@ def render(df: pd.DataFrame) -> None:
                 st.dataframe(matrix, width="stretch")
                 st.write("**Strongest pairs**")
                 st.dataframe(top_correlations(df, chosen, method), width="stretch")
+
+    with tab_target:
+        st.caption(
+            "Pick the column you care about, and the app runs the right test between it and "
+            "every other column, then ranks them. This is the fastest way to see what actually "
+            "moves the thing you are explaining."
+        )
+        target = st.selectbox("Target column", list(df.columns), key="target_analysis")
+        limit = st.slider("Columns to test", 5, 40, 20, key="target_limit")
+        if st.button("Analyse against the target"):
+            rows = []
+            for column in [c for c in df.columns if c != target][:limit]:
+                try:
+                    outcome = relationship_summary(df, column, target)
+                except Exception:  # noqa: BLE001 - one bad column must not stop the sweep
+                    continue
+                if not outcome:
+                    continue
+                statistic = outcome.get("pearson", outcome.get("h", outcome.get("chi2")))
+                rows.append(
+                    {
+                        "Column": column,
+                        "Comparison": outcome.get("type", ""),
+                        "Test": outcome.get("test", "correlation"),
+                        "Statistic": round(float(statistic), 3) if isinstance(statistic, (int, float)) else None,
+                        "p value": outcome.get("p_value"),
+                        "Reads as": outcome.get("interpretation", "")
+                        or ("significant" if outcome.get("significant") else "not significant"),
+                    }
+                )
+            table = pd.DataFrame(rows)
+            if table.empty:
+                st.info("Nothing usable to compare against this target.")
+            else:
+                table = table.sort_values("p value", na_position="last")
+                st.dataframe(table, width="stretch")
+                st.caption(
+                    "A small p value means the difference is unlikely to be chance; it says nothing "
+                    "about how large it is. Read the 'Reads as' column together with the numbers on "
+                    "the Relationships tab."
+                )
 
     with tab_rel:
         st.caption("Pick any two columns; the app chooses a suitable test for their types.")

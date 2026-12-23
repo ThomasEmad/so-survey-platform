@@ -89,10 +89,20 @@ def render(df: pd.DataFrame) -> None:
         name = f"{chart_type} - {st.session_state.get('dataset_name', 'dataset')}"
         figures = st.session_state.setdefault("figures", {})
         figures[name] = viz.figure_to_html(figure)
-        st.download_button(
+        left, right = st.columns(2)
+        left.download_button(
             "Download this chart (HTML)",
             data=viz.figure_to_html(figure).encode("utf-8"),
             file_name=f"{chart_type.lower().replace(' ', '_')}.html",
             mime="text/html",
         )
+        try:
+            right.download_button(
+                "Download this chart (PNG)",
+                data=figure.to_image(format="png", scale=2),
+                file_name=f"{chart_type.lower().replace(' ', '_')}.png",
+                mime="image/png",
+            )
+        except Exception:  # noqa: BLE001 - PNG export needs kaleido and a browser engine
+            right.caption("PNG export is unavailable on this machine; the HTML chart still works.")
         st.caption(f"{len(figures)} chart(s) saved in this session; the Export page can download all of them.")

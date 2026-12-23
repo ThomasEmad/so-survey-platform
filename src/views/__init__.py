@@ -5,6 +5,7 @@ from . import (
     eda_view,
     explorer,
     export_view,
+    modeling_view,
     preprocessing_view,
     visualization,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "cleaning_view",
     "eda_view",
     "visualization",
+    "modeling_view",
     "preprocessing_view",
     "export_view",
 ]
