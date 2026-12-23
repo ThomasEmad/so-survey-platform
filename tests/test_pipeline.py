@@ -19,18 +19,37 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src import eda, viz
-from src.cleaning import CleaningPlan, apply_cleaning
-from src.data_loader import (
+
+from app import CleaningPlan, apply_cleaning
+from app import (
     dataframe_to_csv_bytes,
     dataframe_to_excel_bytes,
     load_dataframe,
 )
-from src.preprocessing import build_feature_matrix, label_encode, one_hot_encode, scale_columns
-from src.profiling import missing_table, numeric_summary, overview
-from src.quality import build_quality_report
-from src.report import build_figures_zip, build_pdf_report
-from src.schema import analyse_columns, auto_convert_types
+from app import build_feature_matrix, label_encode, one_hot_encode, scale_columns
+from app import (
+    bar_chart,
+    box_plot,
+    build_pdf_report,
+    build_quality_report,
+    correlation_matrix,
+    frequency_table,
+    groupby_aggregate,
+    figure_to_html,
+    heatmap,
+    histogram,
+    line_chart,
+    pie_chart,
+    scatter_plot,
+    multi_select_frequency,
+    relationship_summary,
+    missing_table,
+    numeric_summary,
+    overview,
+)
+from app import build_quality_report
+from app import build_figures_zip, build_pdf_report
+from app import analyse_columns, auto_convert_types
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
@@ -76,43 +95,43 @@ def run_dataset(name: str, df: pd.DataFrame) -> list[str]:
 
     if profile["categorical"]:
         column = profile["categorical"][0]
-        table = eda.frequency_table(cleaned[column], 10)
+        table = frequency_table(cleaned[column], 10)
         assert not table.empty, "frequency table empty"
-        eda.groupby_aggregate(cleaned, column, None)
+        groupby_aggregate(cleaned, column, None)
         checks.append(f"frequency: {len(table)} values for {column}")
 
     if profile["multi_select"]:
         column = profile["multi_select"][0]
-        table = eda.multi_select_frequency(cleaned, column, 10)
+        table = multi_select_frequency(cleaned, column, 10)
         assert not table.empty, "multi-select frequency empty"
         checks.append(f"multi-select: {len(table)} options for {column}")
 
     if len(profile["numeric"]) >= 2:
-        corr = eda.correlation_matrix(cleaned, profile["numeric"][:5])
+        corr = correlation_matrix(cleaned, profile["numeric"][:5])
         assert corr.shape[0] >= 2
-        eda.relationship_summary(cleaned, profile["numeric"][0], profile["numeric"][1])
+        relationship_summary(cleaned, profile["numeric"][0], profile["numeric"][1])
         checks.append(f"correlation: {corr.shape[0]}x{corr.shape[1]} matrix")
 
     if profile["numeric"] and profile["categorical"]:
-        eda.relationship_summary(cleaned, profile["categorical"][0], profile["numeric"][0])
+        relationship_summary(cleaned, profile["categorical"][0], profile["numeric"][0])
         checks.append("relationship: categorical vs numeric")
 
     # Charts: build every type the brief asks for, where the data allows it.
     figures = {}
     if profile["numeric"]:
         column = profile["numeric"][0]
-        figures["histogram"] = viz.histogram(cleaned, column)
-        figures["box"] = viz.box_plot(cleaned, column)
+        figures["histogram"] = histogram(cleaned, column)
+        figures["box"] = box_plot(cleaned, column)
     if profile["categorical"]:
         column = profile["categorical"][0]
-        figures["bar"] = viz.bar_chart(cleaned, column)
-        figures["pie"] = viz.pie_chart(cleaned, column)
+        figures["bar"] = bar_chart(cleaned, column)
+        figures["pie"] = pie_chart(cleaned, column)
     if len(profile["numeric"]) >= 2:
-        figures["scatter"] = viz.scatter_plot(cleaned, profile["numeric"][0], profile["numeric"][1])
-        figures["heatmap"] = viz.heatmap(cleaned, profile["numeric"][:5])
-    figures["line"] = viz.line_chart(cleaned, cleaned.columns[0], profile["numeric"][0]) if profile["numeric"] else None
+        figures["scatter"] = scatter_plot(cleaned, profile["numeric"][0], profile["numeric"][1])
+        figures["heatmap"] = heatmap(cleaned, profile["numeric"][:5])
+    figures["line"] = line_chart(cleaned, cleaned.columns[0], profile["numeric"][0]) if profile["numeric"] else None
     figures = {k: v for k, v in figures.items() if v is not None}
-    html = {name: viz.figure_to_html(fig) for name, fig in figures.items()}
+    html = {name: figure_to_html(fig) for name, fig in figures.items()}
     assert all(len(value) > 1000 for value in html.values()), "a chart produced empty HTML"
     checks.append(f"charts: {len(figures)} types built ({', '.join(sorted(figures))})")
 
@@ -153,7 +172,7 @@ def run_dataset(name: str, df: pd.DataFrame) -> list[str]:
         dtypes=profile["profile"][["Column", "Dtype", "Detected role", "Unique"]],
         top_categories={c: cleaned[c] for c in profile["categorical"][:2]},
         cleaning_log=log,
-        correlation=eda.correlation_matrix(cleaned, profile["numeric"][:6]) if len(profile["numeric"]) >= 2 else None,
+        correlation=correlation_matrix(cleaned, profile["numeric"][:6]) if len(profile["numeric"]) >= 2 else None,
     )
     assert pdf[:4] == b"%PDF", "the report is not a PDF"
     checks.append(f"report: {len(pdf)//1024} KB PDF")

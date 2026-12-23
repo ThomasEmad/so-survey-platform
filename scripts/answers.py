@@ -26,11 +26,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from src.cleaning import CleaningPlan, apply_cleaning
-from src.config import DARK_BG, DARK_PANEL, DARK_TEXT, DARK_MUTED, PALETTE
-from src.eda import frequency_table, multi_select_frequency
-from src.quality import duplicate_report, formatting_report, mixed_format_report
-from src.schema import analyse_columns, column_profile
+from app import CleaningPlan, apply_cleaning
+from app import DARK_BG, DARK_PANEL, DARK_TEXT, DARK_MUTED, PALETTE
+from app import frequency_table, multi_select_frequency
+from app import duplicate_report, formatting_report, mixed_format_report
+from app import analyse_columns, column_profile
 
 DATA = os.path.join(ROOT, "data", "so_survey_2026.csv")
 FIG_DIR = os.path.join(ROOT, "docs", "figures")
@@ -190,7 +190,7 @@ def main() -> int:
     imputation_records: list[dict] = []
     imputation_summary: dict = {}
     if IMPUTE:
-        from src.imputation import apply_imputation, build_imputation_plan, plan_summary
+        from app import apply_imputation, build_imputation_plan, plan_summary
 
         derived = [c for c in ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score") if c in clean.columns]
         imputation_plan = build_imputation_plan(clean.drop(columns=derived))

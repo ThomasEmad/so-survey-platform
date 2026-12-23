@@ -20,7 +20,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.auto_pipeline import run_auto_pipeline  # noqa: E402
+from app import run_auto_pipeline  # noqa: E402
 
 
 def find_button(app, label):

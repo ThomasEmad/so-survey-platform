@@ -24,14 +24,14 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.imputation import (  # noqa: E402
+from app import (  # noqa: E402
     METHOD_CONSTANT,
     METHOD_MEAN,
     METHOD_MEDIAN,
     METHOD_MODE,
     build_imputation_plan,
 )
-from src.schema import analyse_columns  # noqa: E402
+from app import analyse_columns  # noqa: E402
 
 
 def find_button(app, label):

@@ -223,8 +223,8 @@ print("project root:", ROOT)"""),
 The original file has one sheet, `Student Dataset`, with 24 columns. It is read exactly as it
 is, and its shape is recorded first so the effect of every later step can be measured."""),
 
-    code("""from src.data_loader import load_dataframe
-from src.schema import analyse_columns, column_profile
+    code("""from app import load_dataframe
+from app import analyse_columns, column_profile
 
 with open(os.path.join(ROOT, "data", "so_survey_2026.csv"), "rb") as fh:
     loaded = load_dataframe(fh.read(), "so_survey_2026.csv")
@@ -240,8 +240,8 @@ raw.head(3)"""),
 Before any analysis, the problems are measured: missing values, duplicate rows, formatting
 differences and impossible values. Those measurements decide the cleaning steps that follow."""),
 
-    code("""from src.profiling import overview, missing_table
-from src.quality import (build_quality_report, duplicate_report, formatting_report,
+    code("""from app import overview, missing_table
+from app import (build_quality_report, duplicate_report, formatting_report,
                          mixed_format_report, numeric_anomaly_report)
 
 profile = column_profile(raw)
@@ -279,8 +279,8 @@ The same steps the application runs: normalise text, repair junk values (`?`, `-
 "unknown" codes into missing values, convert types, apply plausibility rules and drop
 duplicates. Every step is logged with the rows and cells it changed."""),
 
-    code("""from src.cleaning import CleaningPlan, apply_cleaning
-from src.config import DEFAULT_UNKNOWN_MARKERS
+    code("""from app import CleaningPlan, apply_cleaning
+from app import DEFAULT_UNKNOWN_MARKERS
 
 plan = CleaningPlan(
     normalise_text=True,
@@ -313,7 +313,7 @@ cells. Two kinds of fill, and the table says which one each column got:
 A numeric column is never turned into text: a label there would end every count, mean and
 correlation on it."""),
 
-    code("""from src.imputation import build_imputation_plan, apply_imputation, plan_summary
+    code("""from app import build_imputation_plan, apply_imputation, plan_summary
 
 imputation_plan = build_imputation_plan(clean)
 print(plan_summary(imputation_plan))
@@ -330,7 +330,7 @@ pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
 From here on every number is computed on the cleaned data. Each question is answered by the
 people who answered it: the percentages are over respondents who gave a value, not over all rows."""),
 
-    code("""from src.eda import frequency_table, multi_select_frequency, numeric_profile
+    code("""from app import frequency_table, multi_select_frequency, numeric_profile
 
 print("== Age groups ==")
 display(frequency_table(clean["Age"], 6))
@@ -400,7 +400,7 @@ print(f"median {sat.median():g} | mean {sat.mean():.2f} | share 7+: {(sat >= 7).
 The encoding and scaling that turn the table into a numeric feature matrix. The application
 has the same step in its Preprocessing section."""),
 
-    code("""from src.preprocessing import label_encode, one_hot_encode, scale_columns
+    code("""from app import label_encode, one_hot_encode, scale_columns
 
 encoded, mapping = label_encode(clean, ["Education"])
 print("Label encoding map:", list(mapping["Education"].items())[:5])
@@ -419,7 +419,7 @@ The brief asks for analysis, cleaning and preprocessing, not a model. This step 
 that the preprocessing output feeds a model, and to do it properly: cleaning, encoding and scaling
 happen inside the pipeline on the training rows only, so the test set does not leak."""),
 
-    code("""from src.modeling import train_and_compare, suggest_target
+    code("""from app import train_and_compare, suggest_target
 
 target = "Employment"
 result = train_and_compare(clean, target, column_profile(clean), test_size=0.25)

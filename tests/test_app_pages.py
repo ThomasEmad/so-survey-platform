@@ -17,7 +17,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from src.config import SECTIONS  # noqa: E402
+from app import SECTIONS  # noqa: E402
 
 
 def main() -> int:

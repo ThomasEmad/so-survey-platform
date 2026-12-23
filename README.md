@@ -37,7 +37,7 @@ start with the project data, or upload your own file from the sidebar.
 
 ## How it survives a new dataset
 
-`src/schema.py` detects each column's role from its values, not its name: numeric,
+The schema section of `app.py` detects each column's role from its values, not its name: numeric,
 categorical, datetime, identifier, multi-select (`a;b;c`), or range label (`25-34`).
 Every other module works from those roles. `tests/test_pipeline.py` runs the whole
 pipeline on seven datasets (the survey, tips, titanic, flights, penguins, iris and a
@@ -56,27 +56,19 @@ python tests/test_export_fresh.py        # parses the downloaded CSV, Excel and 
 ## Project layout
 
 ```
-app.py                  entry point: sidebar, navigation, error handling
-src/config.py           settings and palette
-src/data_loader.py      CSV/Excel reading, encodings, sheets
-src/schema.py           automatic column-type detection
-src/profiling.py        overview and descriptive statistics
-src/quality.py          missing values, duplicates, formatting, anomalies, score
-src/cleaning.py         the cleaning operations and the plan that runs them
-src/imputation.py       imputation plan: one method and one reason per column, editable
-src/auto_pipeline.py    the one-button pass: clean, impute, analyse, chart, summarise
-src/eda.py              frequencies, grouping, correlation, relationship tests
-src/viz.py              the seven interactive charts
-src/preprocessing.py    encoding and scaling
-src/report.py           PDF report and chart exports
-src/views/              one module per section of the interface
-notebooks/              the deliverable notebook, same steps with outputs saved
-scripts/answers.py      computes the 22 analysis answers
-scripts/build_answers_doc.py  builds the Arabic answers document
-docs/                   answers (PDF + JSON), figures, documentation
-data/                   the dataset (CSV and the original Excel)
-tests/                  pipeline and interface tests
+app.py                  the whole application, in numbered sections (see the banner list at the top)
+notebooks/              the English notebook: the same steps with the outputs saved
+scripts/                the answer computation and the document builders
+data/                   the dataset (CSV and the original Excel) plus three demo files
+docs/                   answers, imputation plan, documentation, slides, figures
+tests/                  five tests: pipeline, pages, zero blanks, plan editing, downloads
+requirements.txt        everything needed to run it
 ```
+
+`app.py` is one file on purpose: it is the thing he opens, runs and explains. Each section
+starts with a banner (`# 6. CLEANING: the operations, the plan and the log`) and the sections
+follow the path the data takes, so any part can be found by scrolling or searching for its
+banner.
 
 ## Documentation
 

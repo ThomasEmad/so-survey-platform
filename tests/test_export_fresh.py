@@ -138,8 +138,8 @@ def main() -> int:
     app3.run()
     app3.button[0].click().run()
     app3.sidebar.radio[0].set_value("Data Cleaning").run()
-    from src.imputation import build_imputation_plan
-    from src.schema import column_profile
+    from app import build_imputation_plan
+    from app import column_profile
 
     plan = build_imputation_plan(app3.session_state["df_raw"], column_profile(app3.session_state["df_raw"]))
     row = next(i for i, r in plan.iterrows() if r["Method"] in ("median", "mean"))
