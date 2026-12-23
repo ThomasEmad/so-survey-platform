@@ -1,0 +1,27 @@
+name: cleanup
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove the old src package
+        run: |
+          set -e
+          if [ ! -d src ]; then
+            echo "nothing to remove"
+            exit 0
+          fi
+          git rm -r -q src
+          rm -f .github/workflows/cleanup.yml
+          git config user.name "project-upload"
+          git config user.email "project-upload@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove the old src package: app.py is the single file now"
+          git push
