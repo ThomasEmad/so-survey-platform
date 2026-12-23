@@ -212,6 +212,9 @@ if ROOT not in sys.path:
 
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 40)
+# The app switches matplotlib to a headless backend for the server; in the notebook we want
+# the pictures inline, so the inline backend is chosen explicitly.
+%matplotlib inline
 plt.rcParams["figure.figsize"] = (9, 4)
 plt.rcParams["axes.grid"] = True
 plt.rcParams["grid.alpha"] = 0.25
@@ -372,7 +375,8 @@ display(frequency_table(clean["AITrust"], 8))"""),
 The charts that carry the main numbers. In the application the same charts are interactive;
 here they are static so they stay visible in the file."""),
 
-    code("""fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    code("""plt.switch_backend("module://matplotlib_inline.backend_inline")  # the app sets a headless backend
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 frequency_table(clean["Age"], 6).plot.barh(x="Value", y="Count", ax=axes[0], legend=False, color="#4CC9F0")
 axes[0].set_title("Age groups"); axes[0].set_xlabel("respondents")
 frequency_table(clean["Country"], 8).plot.barh(x="Value", y="Count", ax=axes[1], legend=False, color="#F72585")
