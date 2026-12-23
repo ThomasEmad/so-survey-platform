@@ -78,6 +78,17 @@ DAILY_SCALE = {
 }
 
 
+def text_values(series: pd.Series) -> list[str]:
+    """The distinct text values in a column, as strings, in a stable order.
+
+    pandas 3 (and `future.infer_string`) can leave numbers and NaN inside a text
+    column, and `sorted` then compares a str with a float and raises. Everything is
+    turned into text first, so the sort is always between strings.
+    """
+    seen = {str(v).strip() for v in series.tolist() if pd.notna(v)}
+    return sorted(seen)
+
+
 def pct(part: float, whole: float) -> float:
     return round(float(part) / float(whole) * 100, 1) if whole else 0.0
 
@@ -258,7 +269,7 @@ def main() -> int:
     comp_invalid = int(((comp_numeric <= 0) | (comp_numeric > 5_000_000)).sum())
     age_invalid_mask = ~raw["Age"].isna() & ~raw["Age"].isin(AGE_BANDS)
     age_invalid_count = int(age_invalid_mask.sum())
-    age_invalid_values = sorted(raw.loc[age_invalid_mask, "Age"].astype(str).str.strip().unique().tolist())
+    age_invalid_values = text_values(raw.loc[age_invalid_mask, "Age"])
 
     answers["Q5"] = {
         "age": {
@@ -268,20 +279,20 @@ def main() -> int:
         },
         "workexp": {
             "invalid_count": workexp_invalid,
-            "values": sorted(pd.to_numeric(raw["WorkExp"].astype(str).str.strip(), errors="coerce").dropna()
-                             .pipe(lambda s: s[(s < 0) | (s > 60)]).unique().tolist()),
+            "values": sorted(float(v) for v in pd.to_numeric(raw["WorkExp"].astype(str).str.strip(), errors="coerce")
+                             .dropna().pipe(lambda s: s[(s < 0) | (s > 60)]).unique().tolist()),
         },
         "yearscode": {
             "invalid_count": years_invalid,
-            "values": sorted(pd.to_numeric(raw["YearsCode"].astype(str).str.strip(), errors="coerce").dropna()
-                             .pipe(lambda s: s[(s < 0) | (s > 70)]).unique().tolist()),
-            "text_values": sorted(raw["YearsCode"].astype(str).str.strip()
-                                  [pd.to_numeric(raw["YearsCode"].astype(str).str.strip(), errors="coerce").isna()].unique().tolist()),
+            "values": sorted(float(v) for v in pd.to_numeric(raw["YearsCode"].astype(str).str.strip(), errors="coerce")
+                             .dropna().pipe(lambda s: s[(s < 0) | (s > 70)]).unique().tolist()),
+            "text_values": text_values(raw["YearsCode"].astype(str).str.strip()
+                                       [pd.to_numeric(raw["YearsCode"].astype(str).str.strip(), errors="coerce").isna()]),
         },
         "converted_comp": {
             "invalid_count": comp_invalid,
-            "values": sorted(comp_numeric.dropna().pipe(lambda s: s[(s <= 0) | (s > 5_000_000)]).unique().tolist()),
-            "text_values": sorted(raw["ConvertedCompYearly"].astype(str).str.strip()[comp_numeric.isna()].unique().tolist()),
+            "values": sorted(float(v) for v in comp_numeric.dropna().pipe(lambda s: s[(s <= 0) | (s > 5_000_000)]).unique().tolist()),
+            "text_values": text_values(raw["ConvertedCompYearly"].astype(str).str.strip()[comp_numeric.isna()]),
         },
     }
 

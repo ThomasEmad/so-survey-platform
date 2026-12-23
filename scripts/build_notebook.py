@@ -189,8 +189,10 @@ CELLS = [
 The project itself is an automated analysis platform. This notebook walks the same steps
 in writing, one cell at a time, so every number can be read, explained and reproduced.
 
-**How to run it:** from the project folder, open the notebook and run the cells top to bottom
-(Run All). It needs `pandas`, `numpy`, `matplotlib` and `scikit-learn`, all in `requirements.txt`.
+**How to run it:** use **Kernel > Restart & Run All**, not cell by cell. The cells build on each
+other — the cleaning cell creates the frame every later cell reads — so running one on its own
+gives a "run the cells above first" message rather than a result. A full run takes about 20 seconds.
+It needs `pandas`, `numpy`, `matplotlib` and `scikit-learn`, all pinned in `requirements.txt`.
 
 **Order:** load → data quality → cleaning → imputation (with the plan shown) → exploratory
 analysis → charts → preprocessing → modelling (extra) → the 22 analysis questions.
@@ -205,16 +207,43 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# Make the project package importable when the notebook runs from inside notebooks/
-ROOT = os.path.abspath("..") if os.path.basename(os.getcwd()) == "notebooks" else os.path.abspath(".")
+
+# Find the project folder by walking up until app.py is there. This works whether the
+# notebook is opened from the project root or from the notebooks/ folder.
+def _project_root(start):
+    here = os.path.abspath(start)
+    for _ in range(5):
+        if os.path.exists(os.path.join(here, "app.py")):
+            return here
+        parent = os.path.dirname(here)
+        if parent == here:
+            break
+        here = parent
+    return os.path.abspath(start)
+
+
+# Stop with one readable line when an earlier cell did not run, instead of a NameError.
+def need(name):
+    if name not in globals():
+        raise RuntimeError(
+            "Run the cells above first: '" + name + "' has not been built yet. "
+            "The cell that creates it did not finish - use Kernel > Restart & Run All."
+        )
+
+
+ROOT = _project_root(os.getcwd())
+if not os.path.exists(os.path.join(ROOT, "app.py")):
+    raise RuntimeError(
+        "app.py was not found. Open this notebook from the project folder (the one that "
+        "contains app.py); the working folder is " + os.getcwd()
+    )
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+# The app switches matplotlib to a headless backend for the server; here the pictures go inline.
+%matplotlib inline
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 40)
-# The app switches matplotlib to a headless backend for the server; in the notebook we want
-# the pictures inline, so the inline backend is chosen explicitly.
-%matplotlib inline
 plt.rcParams["figure.figsize"] = (9, 4)
 plt.rcParams["axes.grid"] = True
 plt.rcParams["grid.alpha"] = 0.25
@@ -244,7 +273,7 @@ Before any analysis, the problems are measured: missing values, duplicate rows, 
 differences and impossible values. Those measurements decide the cleaning steps that follow."""),
 
     code("""from app import overview, missing_table
-from app import (build_quality_report, duplicate_report, formatting_report,
+from app import (build_quality_report, duplicate_report, formatting_report, is_text_column,
                          mixed_format_report, numeric_anomaly_report)
 
 profile = column_profile(raw)
@@ -262,18 +291,26 @@ for line in report["findings"]:
 
 missing_table(raw).head(10)"""),
 
-    code("""# Duplicates, formatting and impossible values, in numbers
+    code("""need("raw")
+# Duplicates, formatting and impossible values, in numbers
 dups = duplicate_report(raw, groups["ids"])
-fmt = formatting_report(raw, [c for c in raw.columns if raw[c].dtype == object and c not in groups["ids"]])
+fmt = formatting_report(raw, [c for c in raw.columns if is_text_column(raw[c]) and c not in groups["ids"]])
 print(f"exact duplicate rows: {dups['exact_count']}")
 print(f"near duplicates (all non-id columns, at least 5 answers): {dups['near_count']}")
-print(f"columns with formatting problems: {int(fmt['Needs cleaning'].sum())} "
-      f"({int(fmt['Values with extra spaces'].sum())} values with stray spaces)")
-fmt[fmt["Needs cleaning"]].head(8)"""),
+# Guarded: on some pandas versions the table can come back without these columns.
+if "Needs cleaning" in fmt.columns:
+    print(f"columns with formatting problems: {int(fmt['Needs cleaning'].sum())} "
+          f"({int(fmt['Values with extra spaces'].sum())} values with stray spaces)")
+    fmt[fmt["Needs cleaning"]].head(8)
+else:
+    print("no formatting problems reported for this file")
+    fmt.head(8)"""),
 
-    code("""numeric_anomaly_report(raw).head(10)"""),
+    code("""need("raw")
+numeric_anomaly_report(raw).head(10)"""),
 
-    code("""mixed_format_report(raw).head(6)"""),
+    code("""need("raw")
+mixed_format_report(raw).head(6)"""),
 
     md("""<a id="sec3"></a>
 
@@ -282,7 +319,8 @@ The same steps the application runs: normalise text, repair junk values (`?`, `-
 "unknown" codes into missing values, convert types, apply plausibility rules and drop
 duplicates. Every step is logged with the rows and cells it changed."""),
 
-    code("""from app import CleaningPlan, apply_cleaning
+    code("""need("raw")
+from app import CleaningPlan, apply_cleaning
 from app import DEFAULT_UNKNOWN_MARKERS
 
 plan = CleaningPlan(
@@ -296,7 +334,17 @@ plan = CleaningPlan(
     auto_impute=False,   # imputation is the next section, so its plan can be shown first
 )
 
-clean, cleaning_log = apply_cleaning(raw, plan, profile)
+try:
+    clean, cleaning_log = apply_cleaning(raw, plan, profile)
+except Exception as exc:
+    raise RuntimeError(
+        "Cleaning stopped before the cleaned frame existed, so every cell below would fail. "
+        f"The step that raised is: {type(exc).__name__}: {exc}. "
+        f"The file has {raw.shape[1]} columns; the cleaning plan asked for "
+        f"{len(plan.domain_rules)} plausibility rules and {len(plan.impute)} manual fills."
+    ) from exc
+if not isinstance(clean, pd.DataFrame) or len(clean) == 0:
+    raise RuntimeError("Cleaning returned no rows, so there is nothing to analyse below.")
 log_table = pd.DataFrame(cleaning_log)
 print(f"{len(raw):,} rows -> {len(clean):,} rows, {raw.shape[1]} -> {clean.shape[1]} columns")
 log_table.head(15)"""),
@@ -316,13 +364,15 @@ cells. Two kinds of fill, and the table says which one each column got:
 A numeric column is never turned into text: a label there would end every count, mean and
 correlation on it."""),
 
-    code("""from app import build_imputation_plan, apply_imputation, plan_summary
+    code("""need("clean")
+from app import build_imputation_plan, apply_imputation, plan_summary
 
 imputation_plan = build_imputation_plan(clean)
 print(plan_summary(imputation_plan))
 imputation_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value"]].head(25)"""),
 
-    code("""clean, impute_log = apply_imputation(clean, imputation_plan)
+    code("""need("clean")
+clean, impute_log = apply_imputation(clean, imputation_plan)
 print(f"blank cells after imputation: {int(clean.isna().sum().sum()):,}")
 print(f"rows: {len(clean):,}")
 pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
@@ -333,7 +383,8 @@ pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
 From here on every number is computed on the cleaned data. Each question is answered by the
 people who answered it: the percentages are over respondents who gave a value, not over all rows."""),
 
-    code("""from app import frequency_table, multi_select_frequency, numeric_profile
+    code("""need("clean")
+from app import frequency_table, multi_select_frequency, numeric_profile
 
 print("== Age groups ==")
 display(frequency_table(clean["Age"], 6))
@@ -344,24 +395,28 @@ display(frequency_table(clean["Education"], 5))
 print("== Employment ==")
 display(frequency_table(clean["Employment"], 6))"""),
 
-    code("""print("== Roles ==")
+    code("""need("clean")
+print("== Roles ==")
 display(frequency_table(clean["Role"], 6))
 print("== Industries ==")
 display(frequency_table(clean["Industry"], 5))
 print("== Organisation size ==")
 display(frequency_table(clean["OrgSize"], 6))"""),
 
-    code("""for column in ["WorkExp", "YearsCode", "JobSat", "ConvertedCompYearly"]:
+    code("""need("clean")
+for column in ["WorkExp", "YearsCode", "JobSat", "ConvertedCompYearly"]:
     print(column, numeric_profile(clean, column))"""),
 
-    code("""print("== Languages used ==")
+    code("""need("clean")
+print("== Languages used ==")
 display(multi_select_frequency(clean, "LanguagesHaveWorkedWith", 10))
 print("== Languages wanted ==")
 display(multi_select_frequency(clean, "LanguagesWantToWorkWith", 8))
 print("== Databases ==")
 display(multi_select_frequency(clean, "DatabasesHaveWorkedWith", 8))"""),
 
-    code("""print("== AI tools used ==")
+    code("""need("clean")
+print("== AI tools used ==")
 display(multi_select_frequency(clean, "AISelect", 8))
 print("== Daily AI use ==")
 display(frequency_table(clean["AIDaily"], 8))
@@ -375,7 +430,8 @@ display(frequency_table(clean["AITrust"], 8))"""),
 The charts that carry the main numbers. In the application the same charts are interactive;
 here they are static so they stay visible in the file."""),
 
-    code("""plt.switch_backend("module://matplotlib_inline.backend_inline")  # the app sets a headless backend
+    code("""need("clean")
+plt.switch_backend("module://matplotlib_inline.backend_inline")  # the app sets a headless backend
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 frequency_table(clean["Age"], 6).plot.barh(x="Value", y="Count", ax=axes[0], legend=False, color="#4CC9F0")
 axes[0].set_title("Age groups"); axes[0].set_xlabel("respondents")
@@ -383,17 +439,20 @@ frequency_table(clean["Country"], 8).plot.barh(x="Value", y="Count", ax=axes[1],
 axes[1].set_title("Top countries"); axes[1].set_xlabel("respondents")
 plt.tight_layout(); plt.show()"""),
 
-    code("""pay = clean["ConvertedCompYearly"].dropna()
+    code("""need("clean")
+pay = clean["ConvertedCompYearly"].dropna()
 plt.hist(pay[pay <= pay.quantile(0.99)], bins=50, color="#7209B7")
 plt.xscale("log"); plt.title("Annual pay (log scale, 99th percentile)"); plt.xlabel("USD"); plt.ylabel("respondents")
 plt.show()
 print(f"median {pay.median():,.0f} USD | mean {pay.mean():,.0f} USD | n={len(pay):,}")"""),
 
-    code("""langs = multi_select_frequency(clean, "LanguagesHaveWorkedWith", 10)
+    code("""need("clean")
+langs = multi_select_frequency(clean, "LanguagesHaveWorkedWith", 10)
 langs.plot.barh(x="Option", y="Share of respondents %", legend=False, color="#4895EF")
 plt.title("Most used languages (% of respondents)"); plt.tight_layout(); plt.show()"""),
 
-    code("""sat = clean["JobSat"].dropna()
+    code("""need("clean")
+sat = clean["JobSat"].dropna()
 sat.value_counts().sort_index().plot.bar(color="#72EFDD")
 plt.title("Job satisfaction (0-10)"); plt.xlabel("score"); plt.ylabel("respondents"); plt.show()
 print(f"median {sat.median():g} | mean {sat.mean():.2f} | share 7+: {(sat >= 7).mean() * 100:.1f}%")"""),
@@ -404,7 +463,8 @@ print(f"median {sat.median():g} | mean {sat.mean():.2f} | share 7+: {(sat >= 7).
 The encoding and scaling that turn the table into a numeric feature matrix. The application
 has the same step in its Preprocessing section."""),
 
-    code("""from app import label_encode, one_hot_encode, scale_columns
+    code("""need("clean")
+from app import label_encode, one_hot_encode, scale_columns
 
 encoded, mapping = label_encode(clean, ["Education"])
 print("Label encoding map:", list(mapping["Education"].items())[:5])
@@ -423,7 +483,8 @@ The brief asks for analysis, cleaning and preprocessing, not a model. This step 
 that the preprocessing output feeds a model, and to do it properly: cleaning, encoding and scaling
 happen inside the pipeline on the training rows only, so the test set does not leak."""),
 
-    code("""from app import train_and_compare, suggest_target
+    code("""need("clean")
+from app import train_and_compare, suggest_target
 
 target = "Employment"
 result = train_and_compare(clean, target, column_profile(clean), test_size=0.25)

@@ -19,6 +19,14 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+**Tested on Python 3.10 with the exact versions pinned in `requirements.txt`** (pandas 2.3.3,
+numpy 2.2.6, matplotlib 3.10.9, scikit-learn 1.7.2, streamlit 1.65.0). The same pins publish
+wheels for Python 3.13, so installing them there gives the same stack; a different pandas or
+numpy than the pinned one is the most likely reason something behaves differently.
+
+**Notebook:** use **Kernel > Restart & Run All**, not cell by cell. The cells build on each
+other, and running one alone gives a one-line "run the cells above first" message.
+
 The app opens on a welcome screen. Press **Load the bundled Stack Overflow dataset** to
 start with the project data, or upload your own file from the sidebar.
 

@@ -278,6 +278,21 @@ def detect_role(series: pd.Series, name: str) -> str:
     return ROLE_TEXT
 
 
+def is_text_column(series: pd.Series) -> bool:
+    """True for text columns on old and new pandas.
+
+    pandas 2.x stores text as dtype `object`; pandas 3.x (and `future.infer_string`)
+    gives it a dedicated `str` dtype, so `dtype == object` silently selects nothing
+    there. `is_string_dtype` answers the question the code actually means to ask.
+    """
+    if series.dtype == object:
+        return True                      # pandas 2.x text, including mixed object columns
+    try:
+        return bool(pd.api.types.is_string_dtype(series))   # pandas 3.x `str` dtype
+    except Exception:  # noqa: BLE001 - an exotic dtype must not stop the analysis
+        return False
+
+
 def column_profile(df: pd.DataFrame) -> pd.DataFrame:
     """One row per column with dtype, role, missing counts and a sample value."""
     rows = []
@@ -299,7 +314,7 @@ def column_profile(df: pd.DataFrame) -> pd.DataFrame:
                 "Sample values": ", ".join(str(v)[:40] for v in sample_values),
             }
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=['Column', 'Dtype', 'Detected role', 'Non-null', 'Missing', 'Missing %', 'Unique', 'Sample values'])
 
 
 def columns_by_role(profile: pd.DataFrame, role: str) -> list[str]:
@@ -598,7 +613,7 @@ def numeric_summary(df: pd.DataFrame, columns: list[str] | None = None) -> pd.Da
                 "Skew": round(float(series.skew()), 4) if len(series) > 2 else 0.0,
             }
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=['Column', 'Count', 'Mean', 'Median', 'Mode', 'Std', 'Min', 'Q1', 'Q3', 'Max', 'Skew'])
 
 
 def missing_table(df: pd.DataFrame) -> pd.DataFrame:
@@ -706,7 +721,7 @@ def formatting_report(df: pd.DataFrame, columns: list[str] | None = None) -> pd.
         columns = [
             c
             for c in df.columns
-            if df[c].dtype == object and df[c].nunique(dropna=True) <= 5000
+            if is_text_column(df[c]) and df[c].nunique(dropna=True) <= 5000
         ]
     rows = []
     for col in columns:
@@ -728,7 +743,11 @@ def formatting_report(df: pd.DataFrame, columns: list[str] | None = None) -> pd.
                 "Needs cleaning": bool(affected or variant_groups),
             }
         )
-    return pd.DataFrame(rows)
+    # The columns exist even when nothing was found, so a caller can always ask for
+    # them: an empty table used to come back with no columns at all and every
+    # `table["Needs cleaning"]` after it raised a KeyError.
+    return pd.DataFrame(rows, columns=["Column", "Values with extra spaces", "Case-variant groups",
+                                       "Distinct (raw)", "Distinct (normalised)", "Needs cleaning"])
 
 
 def canonical_spelling_map(series: pd.Series) -> dict[str, str]:
@@ -792,7 +811,7 @@ def replace_unknown_markers(
     out = df.copy()
     wanted = {m.strip().lower() for m in markers if str(m).strip()}
     log: list[dict] = []
-    target = columns or [c for c in out.columns if out[c].dtype == object]
+    target = columns or [c for c in out.columns if is_text_column(out[c])]
     for col in target:
         if out[col].dtype != object:
             continue
@@ -820,7 +839,7 @@ def mixed_format_report(df: pd.DataFrame, columns: list[str] | None = None) -> p
     same rule catches a text word inside a numeric-looking column.
     """
     if columns is None:
-        columns = [c for c in df.columns if df[c].dtype == object]
+        columns = [c for c in df.columns if is_text_column(df[c])]
 
     rows = []
     for col in columns:
@@ -859,7 +878,7 @@ def mixed_format_report(df: pd.DataFrame, columns: list[str] | None = None) -> p
                     "Examples": ", ".join(map(str, bad_values.unique()[:6])),
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=['Column', 'Dominant format', 'Off-format values', 'Examples'])
 
 
 def numeric_anomaly_report(
@@ -900,7 +919,7 @@ def numeric_anomaly_report(
                         "Rule": rule,
                         "Values": int(len(found)),
                         "Examples": ", ".join(
-                            str(v) for v in sorted(found.unique())[:5]
+                            v for v in sorted({str(x) for x in found.unique()})[:5]
                         ),
                         "Why it matters": note,
                     }
@@ -914,7 +933,7 @@ def numeric_anomaly_report(
             extreme,
             f"Far outside the bulk of the data (median {series.median():,.0f})",
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=['Column', 'Rule', 'Values', 'Examples', 'Why it matters'])
 
 
 def iqr_outlier_table(
@@ -1085,7 +1104,7 @@ def build_quality_report(df: pd.DataFrame, profile: pd.DataFrame, overview: dict
             [
                 c
                 for c in df.columns
-                if df[c].dtype == object
+                if is_text_column(df[c])
                 and profile.set_index("Column").loc[c, "Detected role"] not in (ROLE_MULTI, ROLE_ID)
             ],
         ),
@@ -1157,7 +1176,7 @@ def repair_junk_values(
     """
     out = df.copy()
     log: list[dict] = []
-    target = columns or [c for c in out.columns if out[c].dtype == object]
+    target = columns or [c for c in out.columns if is_text_column(out[c])]
     for col in target:
         if out[col].dtype != object:
             continue
@@ -1405,7 +1424,7 @@ def apply_cleaning(
         text_cols = [
             c
             for c in out.columns
-            if out[c].dtype == object
+            if is_text_column(out[c])
             and profile.set_index("Column").get("Detected role", {}).get(c) != "multi-select"
             and out[c].nunique(dropna=True) <= 5000
         ]
@@ -3606,7 +3625,7 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
     multi_columns = profile.loc[profile["Detected role"] == "multi-select", "Column"].tolist()
     text_columns = [
         c for c in df.columns
-        if df[c].dtype == object and c not in id_columns and c not in multi_columns
+        if is_text_column(df[c]) and c not in id_columns and c not in multi_columns
     ]
 
     with st.expander("1. Columns to drop", expanded=False):
@@ -3926,7 +3945,7 @@ def render_eda(df: pd.DataFrame) -> None:
                         or ("significant" if outcome.get("significant") else "not significant"),
                     }
                 )
-            table = pd.DataFrame(rows)
+            table = pd.DataFrame(rows, columns=["Column", "Missing", "Missing %", "Non-null"])
             if table.empty:
                 st.info("Nothing usable to compare against this target.")
             else:
