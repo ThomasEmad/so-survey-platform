@@ -8,18 +8,15 @@ overview, quality, cleaning, imputation with a reason per column, exploratory an
 charts, preprocessing, an optional model and export. Every column's role is detected from
 its values, so nothing here knows the name of any column in any particular dataset.
 
-The file is organised in numbered sections, each with a banner. Read them in order:
-they follow the path the data takes, from the uploaded bytes to the downloaded file.
+The file is organised in 23 numbered sections, each with a banner. Read them in order: they
+follow the path the data takes, from the uploaded bytes to the downloaded file.
 
-    1. Settings            9. EDA
-    2. Schema             10. Charts
-    3. Loading            11. Preprocessing
-    4. Profiling          12. Modelling (extra)
-    5. Quality            13. Report
-    6. Cleaning           14. One-click pass
-    7. Imputation         15. State, sidebar and the one-click button
-    8. (in 6)             16. The eight pages
-                          17. main()
+    1 Settings            7 Imputation          13 One-click pass     19 Visualization
+    2 Schema              8 EDA                 14 State and sidebar  20 Preprocessing
+    3 Loading             9 Charts              15 Dashboard          21 Modelling (extra)
+    4 Profiling          10 Preprocessing       16 Data Explorer      22 Export & Download
+    5 Quality            11 Modelling (extra)   17 Data Cleaning      23 Entry point
+    6 Cleaning           12 Report              18 Exploratory Analysis
 """
 
 from __future__ import annotations
@@ -54,7 +51,7 @@ import streamlit as st
 
 
 # ====================================================================================================
-# 1. SETTINGS: colours, markers, limits   (was src/config.py)
+# 1. SETTINGS: colours, markers, limits
 # ====================================================================================================
 
 APP_NAME = "Automated Data Analysis & Visualization Platform"
@@ -143,7 +140,7 @@ SECTIONS = [
 
 
 # ====================================================================================================
-# 2. SCHEMA: what kind of column is this?   (was src/schema.py)
+# 2. SCHEMA: what kind of column is this?
 # ====================================================================================================
 
 ROLE_NUMERIC = "numeric"
@@ -407,7 +404,7 @@ def missing_cells(df: pd.DataFrame) -> int:
 
 
 # ====================================================================================================
-# 3. LOADING: CSV and Excel in, bytes out   (was src/data_loader.py)
+# 3. LOADING: CSV and Excel in, bytes out
 # ====================================================================================================
 
 CSV_EXTENSIONS = {".csv", ".txt", ".tsv"}
@@ -560,7 +557,7 @@ def dataframe_to_excel_bytes(df: pd.DataFrame, sheet_name: str = "Data") -> byte
 
 
 # ====================================================================================================
-# 4. PROFILING: overview and descriptive statistics   (was src/profiling.py)
+# 4. PROFILING: overview and descriptive statistics
 # ====================================================================================================
 
 def overview(df: pd.DataFrame, profile: pd.DataFrame) -> dict:
@@ -655,7 +652,7 @@ def categorical_summary(
 
 
 # ====================================================================================================
-# 5. QUALITY: missing values, duplicates, formatting, anomalies   (was src/quality.py)
+# 5. QUALITY: missing values, duplicates, formatting, anomalies
 # ====================================================================================================
 
 WHITESPACE_PATTERN = re.compile(r"\s{2,}")
@@ -1123,7 +1120,7 @@ def build_quality_report(df: pd.DataFrame, profile: pd.DataFrame, overview: dict
 
 
 # ====================================================================================================
-# 6. CLEANING: the operations, the plan and the log   (was src/cleaning.py)
+# 6. CLEANING: the operations, the plan and the log
 # ====================================================================================================
 
 @dataclass
@@ -1613,7 +1610,7 @@ def apply_cleaning(
 
 
 # ====================================================================================================
-# 7. IMPUTATION: one method and one reason per column   (was src/imputation.py)
+# 7. IMPUTATION: one method and one reason per column
 # ====================================================================================================
 
 METHOD_MEDIAN = "median"
@@ -1943,7 +1940,7 @@ def plan_summary(plan: pd.DataFrame) -> dict:
 
 
 # ====================================================================================================
-# 8. EDA: frequencies, grouping, correlation, tests   (was src/eda.py)
+# 8. EDA: frequencies, grouping, correlation, tests
 # ====================================================================================================
 
 def frequency_table(series: pd.Series, top_n: int = 20, dropna: bool = True) -> pd.DataFrame:
@@ -2178,7 +2175,7 @@ def numeric_profile(df: pd.DataFrame, column: str) -> dict:
 
 
 # ====================================================================================================
-# 9. CHARTS: the seven Plotly figures   (was src/viz.py)
+# 9. CHARTS: the seven Plotly figures
 # ====================================================================================================
 
 CHART_TYPES = [
@@ -2367,7 +2364,7 @@ def figure_to_html(fig: go.Figure) -> str:
 
 
 # ====================================================================================================
-# 10. PREPROCESSING: encoding and scaling   (was src/preprocessing.py)
+# 10. PREPROCESSING: encoding and scaling
 # ====================================================================================================
 
 def label_encode(
@@ -2491,10 +2488,11 @@ def build_feature_matrix(
 
 
 # ====================================================================================================
-# 11. MODELLING (extra): train, compare, explain   (was src/modeling.py)
+# 11. MODELLING (extra): train, compare, explain
 # ====================================================================================================
 
 MAX_CATEGORICAL_FOR_MODEL = 40
+BAND_PATTERN = r"^\s*\d+\s*[-\u2013]\s*\d+"
 
 
 def suggest_target(df: pd.DataFrame, profile: pd.DataFrame) -> str | None:
@@ -2735,7 +2733,7 @@ def model_bytes(pipeline: Pipeline) -> bytes:
 
 
 # ====================================================================================================
-# 12. REPORT: PDF and chart exports   (was src/report.py)
+# 12. REPORT: PDF and chart exports
 # ====================================================================================================
 
 matplotlib.use("Agg")
@@ -3003,7 +3001,7 @@ def build_figures_zip(figures: dict[str, str]) -> bytes:
 
 
 # ====================================================================================================
-# 13. ONE-CLICK PASS: detect, clean, impute, analyse   (was src/auto_pipeline.py)
+# 13. ONE-CLICK PASS: detect, clean, impute, analyse
 # ====================================================================================================
 
 def _auto_log(step: str, detail: str, rows_before: int, rows_after: int, **extra) -> dict:
@@ -3026,13 +3024,28 @@ def _generic_domain_rules(df: pd.DataFrame, numeric: list[str]) -> dict:
     dataset.
     """
     rules: dict[str, tuple[float | None, float | None]] = {}
-    for column in numeric:
-        series = pd.to_numeric(df[column], errors="coerce").dropna()
+    candidates = list(numeric) + [c for c in df.columns if c not in numeric]
+    for column in candidates:
+        coerced = pd.to_numeric(df[column], errors="coerce")
+        # A column of numbers stored as text (with a few "unknown" cells) is still a
+        # number column: the rule has to reach it too.
+        if coerced.notna().mean() < 0.9:
+            continue
+        series = coerced.dropna()
         if series.empty or len(series) < 20:
             continue
         negative_share = float((series < 0).mean())
+        low = None
         if 0 < negative_share < 0.02 and series.median() > 0:
-            rules[column] = (0, None)
+            low = 0.0
+        # A maximum hundreds of times the 99th percentile is a typo or a placeholder
+        # (999999999 in a salary column), not a real observation.
+        high = None
+        p99 = float(series.quantile(0.99))
+        if p99 > 0 and float(series.max()) > 100 * p99:
+            high = float(p99 * 100)
+        if low is not None or high is not None:
+            rules[column] = (low, high)
     return rules
 
 
@@ -3046,7 +3059,93 @@ def drop_near_duplicates(df: pd.DataFrame, id_columns: list[str]) -> tuple[pd.Da
     return df[~mask].reset_index(drop=True), int(mask.sum())
 
 
-def run_auto_pipeline(df: pd.DataFrame) -> dict:
+def repair_implausible_numbers(frame: pd.DataFrame, steps: list) -> pd.DataFrame:
+    """Set to missing the numbers the column itself says cannot be real.
+
+    Two cases, both read off the column rather than typed by hand:
+
+    * a maximum hundreds of times the 99th percentile is a placeholder or a typo
+      (999999999 in a salary column), not an observation;
+    * a handful of negatives in a column that is otherwise positive (a negative
+      salary, a negative number of years).
+
+    The values become missing here and the imputation step fills them like any other
+    gap, so the analysis never averages a placeholder into a mean.
+    """
+    for column in frame.columns:
+        series = pd.to_numeric(frame[column], errors="coerce")
+        non_null = int(frame[column].notna().sum())
+        if non_null == 0:
+            continue
+        # A numeric column is numeric even when most of it is missing; a text column
+        # only counts if what it does hold is numbers.
+        if not pd.api.types.is_numeric_dtype(frame[column]):
+            if series.notna().sum() / non_null < 0.9:
+                continue
+        values = series.dropna()
+        if len(values) < 20:
+            continue
+        p99 = float(values.quantile(0.99))
+        if p99 > 0:
+            cap = p99 * 100
+            bad = series.notna() & (series > cap)
+            count = int(bad.sum())
+            if count:
+                frame.loc[bad, column] = np.nan
+                steps.append(_auto_log(
+                    "Plausibility rule",
+                    f"'{column}': {count} value(s) above {cap:,.0f} (100x the 99th percentile) "
+                    "set to missing, then filled",
+                    len(frame), len(frame)))
+        negatives = series.notna() & (series < 0)
+        if float((values < 0).mean()) < 0.02 and values.median() > 0 and int(negatives.sum()):
+            count = int(negatives.sum())
+            frame.loc[negatives, column] = np.nan
+            steps.append(_auto_log(
+                "Plausibility rule",
+                f"'{column}': {count} negative value(s) in an otherwise positive column "
+                "set to missing, then filled",
+                len(frame), len(frame)))
+    return frame
+
+
+def repair_banded_columns(frame: pd.DataFrame, steps: list) -> pd.DataFrame:
+    """A banded column (25-34, 45-54) must hold one of its bands.
+
+    A bare number or a stray word in such a column is a bad value, not a category, so
+    it becomes missing here and the imputation step fills it like any other gap. This
+    is what keeps the analysis of age groups free of a "6" or a "999" band.
+    """
+    for column in frame.columns:
+        series = frame[column]
+        if not is_text_column(series):
+            continue
+        values = series.dropna().astype(str).str.strip()
+        if values.empty:
+            continue
+        if values.str.match(BAND_PATTERN).mean() < 0.5:
+            continue
+        # Only a bare number is wrong here ("6", "999"); real answers such as
+        # "Under 18 years old" or "Prefer not to answer" stay as their own category.
+        as_number = pd.to_numeric(values.str.extract(r"^(-?\d+(?:\.\d+)?)$", expand=False),
+                                  errors="coerce")
+        numeric_rows = series.astype(str).str.strip().str.match(r"^-?\d+(?:\.\d+)?$")
+        bad = series.notna() & numeric_rows
+        count = int(bad.sum())
+        if count:
+            frame.loc[bad, column] = np.nan
+            steps.append(
+                _auto_log(
+                    "Plausibility rule",
+                    f"'{column}': {count} bare number(s) where a band was expected, set to missing and filled",
+                    len(frame),
+                    len(frame),
+                )
+            )
+    return frame
+
+
+def run_auto_pipeline(df: pd.DataFrame, impute: bool = True) -> dict:
     """Run detection, cleaning and imputation end to end.
 
     Returns a dictionary with the cleaned frame, a readable log, the skipped
@@ -3129,6 +3228,8 @@ def run_auto_pipeline(df: pd.DataFrame) -> dict:
 
     try:
         cleaned, cleaning_log = apply_cleaning(working, plan, profile)
+        cleaned = repair_banded_columns(cleaned, steps)
+        cleaned = repair_implausible_numbers(cleaned, steps)
         steps.extend(
             [
                 _auto_log(
@@ -3154,7 +3255,7 @@ def run_auto_pipeline(df: pd.DataFrame) -> dict:
     final_plan = pd.DataFrame()
     try:
         final_plan = build_imputation_plan(cleaned)
-        if not final_plan.empty:
+        if not final_plan.empty and impute:
             filled_plan = final_plan[final_plan["Method"] != METHOD_LEFT]
             cleaned, impute_log = apply_imputation(cleaned, final_plan)
             for entry in impute_log:
@@ -3205,11 +3306,12 @@ def run_auto_pipeline(df: pd.DataFrame) -> dict:
             len(cleaned),
         )
     )
-    return {"df": cleaned, "log": steps, "skipped": skipped, "summary": summary}
+    return {"df": cleaned, "log": steps, "skipped": skipped, "summary": summary,
+            "plan": final_plan}
 
 
 # ====================================================================================================
-# 14. STATE AND SIDEBAR: the frame every page reads   (was src/ui.py)
+# 14. STATE AND SIDEBAR: the frame every page reads
 # ====================================================================================================
 
 STATE_DEFAULTS = {
@@ -3430,7 +3532,7 @@ def show_table(df: pd.DataFrame, height: int | None = None, caption: str | None 
 
 
 # ====================================================================================================
-# 15. PAGE: Dashboard   (was src/views/dashboard.py)
+# 15. PAGE: Dashboard
 # ====================================================================================================
 
 def render_dashboard(df: pd.DataFrame) -> None:
@@ -3480,7 +3582,7 @@ def render_dashboard(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 16. PAGE: Data Explorer   (was src/views/explorer.py)
+# 16. PAGE: Data Explorer
 # ====================================================================================================
 
 def _apply_filters(df: pd.DataFrame, filters: list[dict]) -> pd.DataFrame:
@@ -3614,7 +3716,7 @@ def render_explorer(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 17. PAGE: Data Cleaning   (was src/views/cleaning_view.py)
+# 17. PAGE: Data Cleaning
 # ====================================================================================================
 
 def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
@@ -3834,7 +3936,7 @@ def render_cleaning(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 18. PAGE: Exploratory Analysis   (was src/views/eda_view.py)
+# 18. PAGE: Exploratory Analysis
 # ====================================================================================================
 
 def render_eda(df: pd.DataFrame) -> None:
@@ -3973,7 +4075,7 @@ def render_eda(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 19. PAGE: Visualization   (was src/views/visualization.py)
+# 19. PAGE: Visualization
 # ====================================================================================================
 
 def render_visualization(df: pd.DataFrame) -> None:
@@ -4077,7 +4179,7 @@ def render_visualization(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 20. PAGE: Preprocessing   (was src/views/preprocessing_view.py)
+# 20. PAGE: Preprocessing
 # ====================================================================================================
 
 def render_preprocessing(df: pd.DataFrame) -> None:
@@ -4169,7 +4271,7 @@ def render_preprocessing(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 21. PAGE: Modelling (extra)   (was src/views/modeling_view.py)
+# 21. PAGE: Modelling (extra)
 # ====================================================================================================
 
 def _confusion_figure(matrix, labels) -> go.Figure:
@@ -4310,7 +4412,7 @@ def render_modeling(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 22. PAGE: Export & Download   (was src/views/export_view.py)
+# 22. PAGE: Export & Download
 # ====================================================================================================
 
 def render_export(df: pd.DataFrame) -> None:
@@ -4479,7 +4581,7 @@ def render_export(df: pd.DataFrame) -> None:
 
 
 # ====================================================================================================
-# 18. ENTRY POINT: which page to draw   (was app.py)
+# 23. ENTRY POINT: which page to draw
 # ====================================================================================================
 
 def _requested_section() -> str | None:

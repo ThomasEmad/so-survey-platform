@@ -26,7 +26,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from app import is_text_column, CleaningPlan, apply_cleaning
+from app import (
+    is_text_column,
+    plan_summary,
+    run_auto_pipeline,
+)
 from app import DARK_BG, DARK_PANEL, DARK_TEXT, DARK_MUTED, PALETTE
 from app import frequency_table, multi_select_frequency
 from app import duplicate_report, formatting_report, mixed_format_report
@@ -161,53 +165,25 @@ def main() -> int:
     )
 
     # ---------------------------------------------------------------- cleaning
-    plan = CleaningPlan(
-        normalise_text=True,
-        case_mode="canonical",
-        unknown_markers=["unknown", "n/a", "not specified"],
-        auto_convert_types=True,
-        drop_duplicates=True,
-        domain_rules={
-            "WorkExp": (0, 60),
-            "YearsCode": (0, 70),
-            "ConvertedCompYearly": (1, 5_000_000),
-        },
-        outlier_action="none",
-    )
-    clean, cleaning_log = apply_cleaning(raw, plan, profile_raw)
+    # ONE definition of the cleaned data: the same pass the application's one button
+    # runs. The notebook calls this same function, so the answers, the notebook and
+    # the documents cannot end up on different row counts.
+    auto = run_auto_pipeline(raw, impute=IMPUTE)
+    clean = auto["df"].copy()
+    cleaning_log = auto["log"]
+    imputation_plan = auto["plan"]
+    imputation_records = imputation_plan.to_dict(orient="records") if len(imputation_plan) else []
+    imputation_summary = plan_summary(imputation_plan) if len(imputation_plan) else {}
 
-    # Age is a banded column: keep only the eight real bands.
-    age_before = clean["Age"].copy()
-    age_valid = clean["Age"].isin(AGE_BANDS)
-    age_invalid_values = sorted(age_before[~age_valid].dropna().astype(str).unique().tolist())
-    clean.loc[~age_valid, "Age"] = np.nan
+    # Near duplicates are reported, not removed: the canonical pass keeps every row it
+    # can defend, so dropping them here would put the answers on a different dataset.
+    near_removed = int(duplicate_report(clean, ids)["near_count"])
+
+    # The four score columns are helpers computed from answers, not survey columns.
     clean["age_midpoint"] = clean["Age"].map(AGE_MIDPOINT)
     clean["sentiment_score"] = clean["AISentiment"].map(SENTIMENT_SCALE)
     clean["trust_score"] = clean["AITrust"].map(TRUST_SCALE)
     clean["ai_daily_score"] = clean["AIDaily"].map(DAILY_SCALE)
-
-    # Near-duplicates are removed after exact duplicates, on all non-id columns.
-    near = duplicate_report(clean, ids)
-    compare = [c for c in clean.columns if c not in ids and c not in
-               ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score")]
-    filled = clean[compare].notna().sum(axis=1)
-    near_mask = clean[compare].duplicated(keep="first") & (filled >= 5)
-    near_removed = int(near_mask.sum())
-    clean = clean[~near_mask].reset_index(drop=True)
-
-    # Optional: fill every column the imputation rules can defend, each with a
-    # recorded reason. Without --impute the answers are computed on the people
-    # who answered, which is the other defensible choice.
-    imputation_records: list[dict] = []
-    imputation_summary: dict = {}
-    if IMPUTE:
-        from app import apply_imputation, build_imputation_plan, plan_summary
-
-        derived = [c for c in ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score") if c in clean.columns]
-        imputation_plan = build_imputation_plan(clean.drop(columns=derived))
-        clean, impute_log = apply_imputation(clean, imputation_plan)
-        imputation_records = imputation_plan.to_dict(orient="records")
-        imputation_summary = plan_summary(imputation_plan)
 
     answers["Q1"] = {
         "rows_raw": int(len(raw)),

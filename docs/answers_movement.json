@@ -3,8 +3,8 @@
     "question": "Q1",
     "label": "Rows analysed",
     "kind": "number",
-    "before": 8739,
-    "after": 8739,
+    "before": 9998,
+    "after": 9998,
     "delta": 0.0,
     "change": "unchanged"
   },
@@ -12,9 +12,9 @@
     "question": "Q6",
     "label": "Biggest age group (% of those who answered)",
     "kind": "percent",
-    "before": 32.26,
-    "after": 32.3,
-    "delta": 0.04,
+    "before": 30.8,
+    "after": 33.61,
+    "delta": 2.81,
     "change": "changed"
   },
   {
@@ -30,8 +30,8 @@
     "question": "Q6",
     "label": "Biggest country (% of those who answered)",
     "kind": "percent",
-    "before": 22.37,
-    "after": 22.37,
+    "before": 22.36,
+    "after": 22.36,
     "delta": 0.0,
     "change": "unchanged"
   },
@@ -39,10 +39,10 @@
     "question": "Q7",
     "label": "Employed (% of those who answered)",
     "kind": "percent",
-    "before": 67.28,
-    "after": 67.28,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 65.82,
+    "after": 67.32,
+    "delta": 1.5,
+    "change": "changed"
   },
   {
     "question": "Q8",
@@ -57,8 +57,8 @@
     "question": "Q9",
     "label": "Median work experience (years)",
     "kind": "number",
-    "before": 11.0,
-    "after": 11.0,
+    "before": 12.0,
+    "after": 12.0,
     "delta": 0.0,
     "change": "unchanged"
   },
@@ -75,10 +75,10 @@
     "question": "Q9",
     "label": "Share with under 5 years of experience (%)",
     "kind": "percent",
-    "before": 19.3,
-    "after": 19.3,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 22.5,
+    "after": 16.9,
+    "delta": -5.6,
+    "change": "changed"
   },
   {
     "question": "Q10",
@@ -102,19 +102,19 @@
     "question": "Q11",
     "label": "Mean job satisfaction",
     "kind": "number",
-    "before": 6.96,
+    "before": 6.93,
     "after": 6.96,
-    "delta": 0.0,
-    "change": "unchanged"
+    "delta": 0.03,
+    "change": "changed"
   },
   {
     "question": "Q11",
     "label": "Satisfied respondents (7 or more, %)",
     "kind": "percent",
-    "before": 78.6,
-    "after": 78.6,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 66.9,
+    "after": 81.3,
+    "delta": 14.4,
+    "change": "changed"
   },
   {
     "question": "Q12",
@@ -129,44 +129,44 @@
     "question": "Q12",
     "label": "Mean annual pay (USD)",
     "kind": "money",
-    "before": 89234,
-    "after": 89234,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 107989,
+    "after": 91222,
+    "delta": -16767.0,
+    "change": "changed"
   },
   {
     "question": "Q13",
     "label": "Median pay, highest country (USD)",
     "kind": "money",
-    "before": 114219,
+    "before": 150000,
     "after": 114219,
-    "delta": 0.0,
-    "change": "unchanged"
+    "delta": -35781.0,
+    "change": "changed"
   },
   {
     "question": "Q13",
     "label": "Median pay, lowest country (USD)",
     "kind": "money",
-    "before": 66521,
+    "before": 13579,
     "after": 66521,
-    "delta": 0.0,
-    "change": "unchanged"
+    "delta": 52942.0,
+    "change": "changed"
   },
   {
     "question": "Q13",
     "label": "Median pay, 20+ years of experience (USD)",
     "kind": "money",
-    "before": 79610,
+    "before": 106384,
     "after": 79610,
-    "delta": 0.0,
-    "change": "unchanged"
+    "delta": -26774.0,
+    "change": "changed"
   },
   {
     "question": "Q14",
     "label": "Most used language (% of those who answered)",
     "kind": "percent",
-    "before": 62.16,
-    "after": 62.16,
+    "before": 62.14,
+    "after": 62.14,
     "delta": 0.0,
     "change": "unchanged"
   },
@@ -192,8 +192,8 @@
     "question": "Q17",
     "label": "Heavy AI users, 2+ hours a day (%)",
     "kind": "percent",
-    "before": 54.7,
-    "after": 54.7,
+    "before": 54.6,
+    "after": 54.6,
     "delta": 0.0,
     "change": "unchanged"
   },
@@ -228,28 +228,28 @@
     "question": "Q20",
     "label": "Satisfaction vs experience (Spearman rho)",
     "kind": "number",
-    "before": 0.107,
-    "after": 0.107,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 0.118,
+    "after": 0.101,
+    "delta": -0.017,
+    "change": "changed"
   },
   {
     "question": "Q20",
     "label": "Satisfaction by employment (Kruskal-Wallis H)",
     "kind": "number",
-    "before": 84.18,
-    "after": 84.18,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 70.16,
+    "after": 81.89,
+    "delta": 11.73,
+    "change": "changed"
   },
   {
     "question": "Q20",
     "label": "Respondents in the satisfaction test",
     "kind": "number",
-    "before": 8739,
-    "after": 8739,
-    "delta": 0.0,
-    "change": "unchanged"
+    "before": 5233,
+    "after": 9998,
+    "delta": 4765.0,
+    "change": "changed"
   },
   {
     "question": "Q21",

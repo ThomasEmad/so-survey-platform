@@ -314,44 +314,33 @@ mixed_format_report(raw).head(6)"""),
 
     md("""<a id="sec3"></a>
 
-## 3. Cleaning
-The same steps the application runs: normalise text, repair junk values (`?`, `-`), turn
-"unknown" codes into missing values, convert types, apply plausibility rules and drop
-duplicates. Every step is logged with the rows and cells it changed."""),
+## 3. Cleaning — the same pass the application's one button runs
+There is exactly one definition of "the cleaned data" in this project: `run_auto_pipeline`.
+The application's one-click button calls it, this notebook calls it, and the script that
+produces the answers calls it. That is why the row count and every number below are the same
+in the notebook, in the app, and in the documents.
+
+It detects what is wrong, normalises text, repairs junk values, turns "unknown" codes into
+missing values, converts types, drops exact and near duplicates, applies plausibility rules
+(a banded column must hold a band, a salary cannot be a placeholder), and then fills every
+column by the plan in the next section. Every step is logged with the rows it changed."""),
 
     code("""need("raw")
-from app import CleaningPlan, apply_cleaning
-from app import DEFAULT_UNKNOWN_MARKERS
+from app import run_auto_pipeline
 
-plan = CleaningPlan(
-    normalise_text=True,
-    case_mode="canonical",
-    repair_junk=True,
-    unknown_markers=list(DEFAULT_UNKNOWN_MARKERS),
-    auto_convert_types=True,
-    drop_duplicates=True,
-    domain_rules={"WorkExp": (0, 60), "YearsCode": (0, 70), "ConvertedCompYearly": (1, 5_000_000)},
-    auto_impute=False,   # imputation is the next section, so its plan can be shown first
-)
-
-try:
-    clean, cleaning_log = apply_cleaning(raw, plan, profile)
-except Exception as exc:
-    raise RuntimeError(
-        "Cleaning stopped before the cleaned frame existed, so every cell below would fail. "
-        f"The step that raised is: {type(exc).__name__}: {exc}. "
-        f"The file has {raw.shape[1]} columns; the cleaning plan asked for "
-        f"{len(plan.domain_rules)} plausibility rules and {len(plan.impute)} manual fills."
-    ) from exc
-if not isinstance(clean, pd.DataFrame) or len(clean) == 0:
-    raise RuntimeError("Cleaning returned no rows, so there is nothing to analyse below.")
-log_table = pd.DataFrame(cleaning_log)
-print(f"{len(raw):,} rows -> {len(clean):,} rows, {raw.shape[1]} -> {clean.shape[1]} columns")
-log_table.head(15)"""),
+auto = run_auto_pipeline(raw)
+clean = auto["df"]
+summary = auto["summary"]
+print(f"{summary['rows_before']:,} rows -> {summary['rows_after']:,} rows "
+      f"({summary['rows_removed']:,} duplicates removed)")
+print(f"blank cells: {summary['missing_before']:,} -> {summary['missing_after']:,}")
+print(f"columns filled: {summary['columns_filled']} "
+      f"({summary['estimate_columns']} by estimate, {summary['label_columns']} by label)")
+pd.DataFrame(auto["log"]).head(25)"""),
 
     md("""<a id="sec4"></a>
 
-## 4. Imputation — one decision per column
+## 4. Imputation — the plan the pass applied, one decision per column
 Every column gets a method chosen from its own statistics, and the run ends with no blank
 cells. Two kinds of fill, and the table says which one each column got:
 
@@ -365,17 +354,15 @@ A numeric column is never turned into text: a label there would end every count,
 correlation on it."""),
 
     code("""need("clean")
-from app import build_imputation_plan, apply_imputation, plan_summary
+from app import plan_summary
 
-imputation_plan = build_imputation_plan(clean)
-print(plan_summary(imputation_plan))
-imputation_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value"]].head(25)"""),
+plan = auto["plan"]
+print(plan_summary(plan))
+plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value"]].head(25)"""),
 
-    code("""need("clean")
-clean, impute_log = apply_imputation(clean, imputation_plan)
-print(f"blank cells after imputation: {int(clean.isna().sum().sum()):,}")
-print(f"rows: {len(clean):,}")
-pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
+    code("""print(f"blank cells in the cleaned frame: {int(clean.isna().sum().sum()):,}")
+print(f"rows: {len(clean):,}  columns: {clean.shape[1]}")
+pd.DataFrame([e for e in auto["log"] if str(e["step"]).startswith("Impute")])[["step", "detail"]].head(12)"""),
 
     md("""<a id="sec5"></a>
 
