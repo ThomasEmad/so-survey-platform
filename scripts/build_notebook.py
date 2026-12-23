@@ -8,6 +8,7 @@ opening it shows the results instead of empty cells.
 """
 from __future__ import annotations
 
+import io
 import os
 import time
 
@@ -26,6 +27,160 @@ def code(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_code_cell(text)
 
 
+# ---------------------------------------------------------------- answers section
+# The 22 questions are answered with the same code that writes docs/answers_data.json,
+# which is the source of docs/answers_ar.pdf. The code is lifted from
+# scripts/answers.py at build time, so the notebook cannot drift from the document.
+ANSWERS_MD = {
+    "Q1": ("حجم الداتا", "عدّ الصفوف والأعمدة قبل التنظيف وبعده — القياس الأول لأي تحليل."),
+    "Q2": ("جودة البيانات: النقص", "جدول نقص لكل عمود ونسبته من إجمالي الخلايا، قبل التنظيف وبعده."),
+    "Q3": ("جودة البيانات: التكرار", "تكرار بالحرف على كل الأعمدة، وشبه تكرار على الأعمدة غير المعرّفة بشرط 5 إجابات على الأقل."),
+    "Q4": ("جودة البيانات: التنسيق", "مسافات زائدة واختلاف حالة الحروف في كل عمود نصي."),
+    "Q5": ("القيم غير المنطقية", "قواعد معقولية: Age لازم يكون فئة، WorkExp 0-60، YearsCode 0-70، والمرتب 1-5,000,000."),
+    "Q6": ("الديموغرافيا", "جدول تكرار للفئة العمرية والدول، والنسبة على اللي جاوبوا مش على كل الصفوف."),
+    "Q7": ("التعليم وحالة العمل", "جدول تكرار للتعليم وحالة العمل، ونسبة كل فئة من اللي جاوبوا."),
+    "Q8": ("الدور والمجال", "جدول تكرار للأدوار والمجالات، ونسبة كل فئة."),
+    "Q9": ("الخبرة", "الوسيط والربعيات لسنين الخبرة وسنين الكود، وارتباط سبيرمان بينهم."),
+    "Q10": ("حجم الشركة", "جدول تكرار لحجم الشركة وأكثر فئة شيوعًا."),
+    "Q11": ("الرضا الوظيفي", "توزيع الرضا من 0 لـ10، مع الوسيط والمتوسط ونسبة الراضين 7+."),
+    "Q12": ("المرتبات", "وسيط ومتوسط المرتب السنوي المحوّل، والفرق بينهم بيوضح أثر القيم المتطرفة."),
+    "Q13": ("المرتب حسب الدولة والدور", "وسيط المرتب لكل دولة ودور وسنين خبرة، والمقارنة بين أعلى وأقل فئة."),
+    "Q14": ("اللغات", "عدّ الاختيارات في الأعمدة متعددة الاختيار: المستخدمة والمطلوبة، والفجوة بينهم."),
+    "Q15": ("التكنولوجي ستاك", "نفس العدّ لقواعد البيانات والسحابة والفريمورك والـ IDE."),
+    "Q16": ("استخدام أدوات AI", "عدّ اختيارات أدوات الـ AI ونسبة اللي مش بيستخدموها."),
+    "Q17": ("الاستخدام اليومي", "نسبة اللي بيستخدموا AI كل يوم، ونسبة الاستخدام الثقيل (ساعتين أو أكتر)."),
+    "Q18": ("الاتجاه والثقة", "توزيع الاتجاه نحو AI والثقة فيه، ونسبة الإيجابي وثقة عالية."),
+    "Q19": ("AI في الشغل", "عدّ حالات استخدام AI في الشغل."),
+    "Q20": ("العلاقات", "اختبارات علاقة: سبيرمان للخبرة، وKruskal-Wallis لحالة العمل والدولة، مع p-value."),
+    "Q21": ("الثقة حسب الدور", "متوسط الثقة في AI لكل دور وحالة عمل، مع اختبار الفروق."),
+    "Q22": ("الخلاصة", "تجميع أهم النتائج من الأرقام اللي فوق في ثلاث نقاط."),
+}
+
+VERIFY = """def same(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
+    return str(a) == str(b)
+
+with open(os.path.join(ROOT, "docs", "answers_data.json"), encoding="utf-8") as fh:
+    A_doc = json.load(fh)
+
+computed = {f"Q{i}": globals().get(f"Q{i}") for i in range(1, 23)}
+missing = [q for q, v in computed.items() if v is None]
+diffs = [q for q, v in computed.items() if v is not None and not same(v, A_doc[q])]
+print(f"{len(computed) - len(missing) - len(diffs)} of {len(computed)} answers match docs/answers_data.json exactly")
+print("not computed:", missing)
+print("different from the document:", diffs)"""
+
+
+def _dedent(block: list[str]) -> str:
+    return "\n".join(line[4:] if line.startswith("    ") else line for line in block)
+
+
+def answers_cells() -> list:
+    """Lift the question code out of scripts/answers.py so the notebook runs the same lines."""
+    src = io.open(os.path.join(ROOT, "scripts", "answers.py"), encoding="utf-8").read().splitlines()
+    start_main = next(i for i, line in enumerate(src) if line.startswith("def main()"))
+    header = [line for line in src[:start_main]
+              if not line.startswith("ROOT =") and not line.startswith("sys.path.insert(0, ROOT)")]
+    pro_end = next(i for i, line in enumerate(src) if line.strip() == "answers: dict = {}")
+    prologue = src[start_main + 1:pro_end]
+    body = src[pro_end + 1:]
+    fig_start = next(i for i, line in enumerate(body)
+                     if line.strip().startswith("# ------") and "figures" in line)
+    body = body[:fig_start]
+
+    # Everything up to the first answer is the shared pipeline: read, profile, clean, impute.
+    first_answer = next(i for i, line in enumerate(body) if line.startswith('    answers["Q'))
+    shared = _dedent(body[:first_answer]).rstrip()
+    rest = body[first_answer:]
+    starts = [i for i, line in enumerate(rest) if line.startswith('    answers["Q')]
+
+    questions = []
+    carry: list[str] = []
+    for k, index in enumerate(starts):
+        stop = starts[k + 1] if k + 1 < len(starts) else len(rest)
+        chunk = carry + rest[index:stop]
+        carry = []
+        # A trailing marker comment belongs to the next question, not this one.
+        cut = len(chunk)
+        while cut > 0 and (chunk[cut - 1].strip() == "" or chunk[cut - 1].lstrip().startswith("#")):
+            cut -= 1
+        carry = chunk[cut:]
+        chunk = chunk[:cut]
+        at = next(i for i, line in enumerate(chunk) if line.startswith('    answers["Q'))
+        for i in range(at + 1, len(chunk)):
+            if chunk[i].startswith('    answers['):
+                chunk = chunk[:i]
+                break
+        qid = chunk[at].split('answers["')[1].split('"]')[0]
+        chunk[at] = chunk[at].replace(f'answers["{qid}"] = ', f'{qid} = ', 1)
+        questions.append((qid, _dedent(chunk).rstrip()))
+
+    cells = [
+        md("""<a id="sec9"></a>
+
+## 9. الإجابات على أسئلة التحليل (Q1-Q22)
+كل سؤال في خلية لوحده: السؤال وطريقة الحساب، وبعده الكود اللي بيحسبه، والنتيجة محفوظة في الملف
+عشان تبان من غير ما تعيد التشغيل. الكود نفسه هو اللي بيولّد `docs/answers_data.json`، ومنه
+بيتبني `docs/answers_ar.pdf`، فالأرقام لازم تطلع زي المستند بالظبط — وفيه خلية تحقق في الآخر بتقارن."""),
+        code("""# تحديث أرقام المستند من نفس السكريبت (نفس الحساب اللي في الخلايا اللي جاية)
+out = subprocess.run([sys.executable, "scripts/answers.py", "--impute"],
+                     cwd=ROOT, capture_output=True, text=True)
+print(out.stdout[-300:] or out.stderr[-300:])"""),
+        md("""### نفس مسار الحساب
+الخلية دي بتحضّر نفس اللي `scripts/answers.py` بيعمله بالظبط: تقرا الملف الخام، بتنضّفه،
+بتعوّض بنفس خطة التعويض، وبتحسب الأعمدة المشتقة. بعدها كل سؤال في خلية لوحده."""),
+        code("answers = {}      # كل خلية بتسجّل إجابتها هنا، عشان Q22 تجمع من اللي قبلها\n"
+             + "\n".join(header).rstrip()
+             + "\n\nIMPUTE = True  # نفس تشغيل --impute اللي بيعمل مستند الإجابات (بعد الهيدر عشان ميغطيهاش)\n"
+             + _dedent(prologue).rstrip()
+             + "\n\n" + shared
+             + "\nprint('answers pipeline ready:', len(raw), 'rows')"),
+    ]
+    for qid, text in questions:
+        area, method = ANSWERS_MD.get(qid, ("", ""))
+        cells.append(md(f"""### {qid} — {area}
+**{QUESTIONS.get(qid, '')}**
+
+*الطريقة:* {method}"""))
+        cells.append(code(text + f"\nanswers['{qid}'] = {qid}\n\n{qid}"))
+    cells.append(md("""### التحقق: نفس أرقام المستند
+الخلية دي بتقارن كل إجابة اتحسبت هنا بالرقم اللي في `docs/answers_data.json`، اللي منه
+بيتبني `docs/answers_ar.pdf`. لو فيه أي فرق بيطلع بالاسم."""))
+    cells.append(code(VERIFY))
+    return cells
+
+
+QUESTIONS = {
+    "Q1": "How many survey responses and columns are available after loading the dataset?",
+    "Q2": "Which columns contain missing values, and what is the missing-value percentage for each?",
+    "Q3": "Are there exact duplicate records or near-duplicate records?",
+    "Q4": "Which columns have inconsistent text formatting (case or extra spaces)?",
+    "Q5": "Are there invalid or implausible values in Age, WorkExp, YearsCode, or ConvertedCompYearly?",
+    "Q6": "What are the most common age groups and countries among respondents?",
+    "Q7": "What education levels and employment statuses are most common?",
+    "Q8": "Which professional roles and industries are most represented?",
+    "Q9": "How is professional work experience distributed, and how does it compare with coding experience?",
+    "Q10": "What organization sizes are represented, and which size category is most common?",
+    "Q11": "What is the overall distribution of job satisfaction?",
+    "Q12": "What are the median and mean annual converted compensation values?",
+    "Q13": "Does annual converted compensation vary by country, role, or work experience?",
+    "Q14": "Which programming languages are most commonly used, and which are most desired?",
+    "Q15": "Which databases, cloud platforms, web frameworks, and IDEs are most frequently used?",
+    "Q16": "What AI tool usage or selection responses are most common?",
+    "Q17": "How frequently do respondents report daily AI use?",
+    "Q18": "What is the distribution of sentiment toward AI and trust in AI?",
+    "Q19": "What AI tools or use cases are currently used at work most often?",
+    "Q20": "Is job satisfaction associated with work experience, employment status, or country?",
+    "Q21": "How does AI trust or sentiment differ across employment status or professional roles?",
+    "Q22": "What are the three most important insights from the cleaned dataset?",
+}
+
+
 CELLS = [
     md("""# تحليل بيانات Stack Overflow Developer Survey 2026
 ### نوتبوك المشروع — من الملف الخام إلى الإجابات
@@ -39,6 +194,10 @@ CELLS = [
 **ترتيب الخطوات:** تحميل الداتا ← جودة البيانات ← التنظيف ← تعويض القيم الناقصة ←
 تحليل استكشافي ← رسومات ← معالجة مسبقة ← نمذجة (إضافة) ← الإجابات.
 """),
+
+    md("""**المحتويات:** [1. تحميل الداتا](#sec1) · [2. جودة البيانات](#sec2) · [3. التنظيف](#sec3) ·
+[4. تعويض القيم الناقصة](#sec4) · [5. تحليل استكشافي](#sec5) · [6. الرسومات](#sec6) ·
+[7. معالجة مسبقة](#sec7) · [8. النمذجة (إضافة)](#sec8) · [9. الإجابات Q1-Q22](#sec9)"""),
 
     code("""import sys, os, subprocess, json
 import numpy as np
@@ -57,7 +216,7 @@ plt.rcParams["axes.grid"] = True
 plt.rcParams["grid.alpha"] = 0.25
 print("project root:", ROOT)"""),
 
-    md("""## 1. تحميل الداتا
+    md("""<a id="sec1"></a>\n\n## 1. تحميل الداتا
 الملف الأصلي فيه ورقة واحدة اسمها `Student Dataset`، و24 عمود. بنقراه زي ما هو
 من غير أي تعديل، وبنسجّل شكله الأول عشان نقدر نقارن بعده."""),
 
@@ -72,7 +231,7 @@ print("shape:", raw.shape)
 print("warnings:", loaded.warnings)
 raw.head(3)"""),
 
-    md("""## 2. جودة البيانات — إيه المشاكل اللي في الملف؟
+    md("""<a id="sec2"></a>\n\n## 2. جودة البيانات — إيه المشاكل اللي في الملف؟
 قبل أي تحليل بنقيس المشاكل: القيم الناقصة، الصفوف المكررة، اختلاف التنسيق، والقيم المستحيلة.
 القياس ده هو اللي بيحدد خطوات التنظيف اللي بعد كده."""),
 
@@ -108,7 +267,7 @@ fmt[fmt["Needs cleaning"]].head(8)"""),
 
     code("""mixed_format_report(raw).head(6)"""),
 
-    md("""## 3. التنظيف
+    md("""<a id="sec3"></a>\n\n## 3. التنظيف
 بنستخدم نفس خطوات التطبيق بالظبط: توحيد النصوص، إصلاح القيم الرمزية (`?` و`-`)،
 تحويل أكواد «مش عارف» لقيم ناقصة، تحويل الأنواع، وقواعد المعقولية.
 وكل خطوة بتتسجّل في لوج فيه عدد الصفوف والخلايا اللي اتغيرت."""),
@@ -132,7 +291,7 @@ log_table = pd.DataFrame(cleaning_log)
 print(f"{len(raw):,} rows -> {len(clean):,} rows, {raw.shape[1]} -> {clean.shape[1]} columns")
 log_table.head(15)"""),
 
-    md("""## 4. تعويض القيم الناقصة — قرار لكل عمود
+    md("""<a id="sec4"></a>\n\n## 4. تعويض القيم الناقصة — قرار لكل عمود
 التعويض مش طريقة واحدة للكل. كل عمود واخد طريقة على قد حالته، والسبب مكتوب:
 الوسيط للأرقام المنحرفة، والقيمة الأكثر تكرارًا للفئوي اللي ناقصه قليل،
 ومجموعة «Not stated» مستقلة للفئوي اللي ناقصه كبير، والأعمدة متعددة الاختيار بتفضل ناقصة."""),
@@ -148,7 +307,7 @@ print(f"missing cells after imputation: {int(clean.isna().sum().sum()):,}")
 print(f"rows: {len(clean):,}")
 pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
 
-    md("""## 5. التحليل الاستكشافي
+    md("""<a id="sec5"></a>\n\n## 5. التحليل الاستكشافي
 من هنا كل الأرقام على الداتا بعد التنظيف والتعويض. كل سؤال بيتحسب على اللي عنده قيمة،
 والنسبة على عدد اللي جاوبوا مش على كل الصفوف."""),
 
@@ -188,7 +347,7 @@ print("== الاتجاه والثقة ==")
 display(frequency_table(clean["AISentiment"], 8))
 display(frequency_table(clean["AITrust"], 8))"""),
 
-    md("""## 6. الرسومات
+    md("""<a id="sec6"></a>\n\n## 6. الرسومات
 الرسومات اللي بتوضح أهم الأرقام. في التطبيق نفس الرسومات تفاعلية، وهنا نسخة ثابتة
 عشان تفضل ظاهرة في النوتبوك."""),
 
@@ -214,7 +373,7 @@ sat.value_counts().sort_index().plot.bar(color="#72EFDD")
 plt.title("Job satisfaction (0-10)"); plt.xlabel("score"); plt.ylabel("respondents"); plt.show()
 print(f"median {sat.median():g} | mean {sat.mean():.2f} | share 7+: {(sat >= 7).mean() * 100:.1f}%")"""),
 
-    md("""## 7. المعالجة المسبقة
+    md("""<a id="sec7"></a>\n\n## 7. المعالجة المسبقة
 الترميز والقياس اللي بيحوّل الجدول لجدول ميزات رقمي. في التطبيق نفس الحاجة موجودة
 في قسم Preprocessing."""),
 
@@ -230,7 +389,7 @@ print(f"one-hot created {len(created)} columns:", created[:5])
 scaled, params = scale_columns(clean, ["WorkExp", "YearsCode"], "standard")
 display(scaled[["WorkExp", "WorkExp_standard_scaled", "YearsCode", "YearsCode_standard_scaled"]].head(5))"""),
 
-    md("""## 8. النمذجة (إضافة، مش مطلوب في البرّيف)
+    md("""<a id="sec8"></a>\n\n## 8. النمذجة (إضافة، مش مطلوب في البرّيف)
 البرّيف بيطلب تحليل وتنظيف ومعالجة، مش موديل. الخطوة دي موجودة بس عشان نورّي إن
 جدول المعالجة بيدي موديل يقدر يتعلم منه، وبطريقة سليمة: التنظيف والترميز والقياس
 جوّه الـ Pipeline على صفوف التدريب بس، فالاختبار مش بيتسرّب منه حاجة."""),
@@ -244,43 +403,7 @@ display(result["metrics"])
 print("best:", result["best_name"])
 display(result["importance"].head(8))"""),
 
-    md("""## 9. الإجابات على أسئلة التحليل
-بنشغّل نفس السكريبت اللي بيولّد مستند الإجابات، وبنقرا النتيجة من الـ JSON،
-عشان الأرقام في النوتبوك والمستند يبقوا نفس الأرقام بالظبط."""),
-
-    code("""out = subprocess.run([sys.executable, "scripts/answers.py", "--impute"],
-                     cwd=ROOT, capture_output=True, text=True)
-print(out.stdout[-400:] or out.stderr[-400:])
-
-with open(os.path.join(ROOT, "docs", "answers_data.json"), encoding="utf-8") as fh:
-    A = json.load(fh)
-
-rows = [
- ("Q1", "حجم الداتا", f"{A['Q1']['rows_raw']:,} صف x {A['Q1']['columns_raw']} عمود، وبعد التنظيف {A['Q1']['rows_clean']:,}"),
- ("Q2", "القيم الناقصة", f"{A['Q2']['overall_cells_missing_pct']}% من الخلايا، {A['Q2']['columns_with_missing']} عمود فيه نقص"),
- ("Q3", "التكرار", f"{A['Q3']['exact']} مكرر بالحرف + {A['Q3']['near']} شبه مكرر"),
- ("Q4", "التنسيق", f"{A['Q4']['columns_affected']} عمود فيه اختلاف تنسيق"),
- ("Q5", "قيم غير منطقية", f"Age {A['Q5']['age']['invalid_count']}، WorkExp {A['Q5']['workexp']['invalid_count']}، YearsCode {A['Q5']['yearscode']['invalid_count']}، المرتب {A['Q5']['converted_comp']['invalid_count']}"),
- ("Q6", "الديموغرافيا", f"{A['Q6']['age'][0]['Value']} = {A['Q6']['age'][0]['Share %']}%، {A['Q6']['country'][0]['Value']} = {A['Q6']['country'][0]['Share %']}%"),
- ("Q7", "التعليم والعمل", f"{A['Q7']['education'][0]['Value'][:28]} = {A['Q7']['education'][0]['Share %']}%، Employed = {A['Q7']['employment'][0]['Share %']}%"),
- ("Q8", "الدور والمجال", f"{A['Q8']['role'][0]['Value']} = {A['Q8']['role'][0]['Share %']}%، {A['Q8']['industry'][0]['Value']} = {A['Q8']['industry'][0]['Share %']}%"),
- ("Q9", "الخبرة", f"وسيط الخبرة {A['Q9']['workexp']['median']:g} سنة، وسيط الكود {A['Q9']['yearscode']['median']:g}، ارتباط {A['Q9']['correlation']['rho']}"),
- ("Q10", "حجم الشركة", f"{A['Q10']['table'][0]['Value']} = {A['Q10']['table'][0]['Share %']}%"),
- ("Q11", "الرضا الوظيفي", f"وسيط {A['Q11']['median']:g}، متوسط {A['Q11']['mean']:.2f}، راضين 7+ = {A['Q11']['share_7_plus']}%"),
- ("Q12", "المرتبات", f"وسيط {A['Q12']['median']:,}$، متوسط {A['Q12']['mean']:,}$"),
- ("Q13", "المرتب حسب الدولة والدور", f"{A['Q13']['by_country'][0]['group']} {A['Q13']['by_country'][0]['median']:,}$ مقابل {A['Q13']['by_country_low'][0]['group']} {A['Q13']['by_country_low'][0]['median']:,}$"),
- ("Q14", "اللغات", f"{A['Q14']['used'][0]['Option']} = {A['Q14']['used'][0]['Share of respondents %']}%، وأكبر فجوة {A['Q14']['gaps'][0]['language']} +{A['Q14']['gaps'][0]['gap']:g}"),
- ("Q15", "التكنولوجي ستاك", f"{A['Q15']['databases'][0]['Option']} = {A['Q15']['databases'][0]['Share of respondents %']}%، {A['Q15']['ides'][0]['Option']} = {A['Q15']['ides'][0]['Share of respondents %']}%"),
- ("Q16", "استخدام AI", f"{A['Q16']['table'][0]['Option'][:30]} = {A['Q16']['table'][0]['Share of respondents %']}%، مش بيستخدموه {A['Q16']['dont_use_share']}%"),
- ("Q17", "الاستخدام اليومي", f"{A['Q17']['daily_share']}% كل يوم، و{A['Q17']['heavy_share']}% ساعتين أو أكتر"),
- ("Q18", "الاتجاه والثقة", f"إيجابي {A['Q18']['favorable_share']}%، ثقة عالية {A['Q18']['trust_high_share']}%"),
- ("Q19", "AI في الشغل", f"{A['Q19']['table'][0]['Option']} = {A['Q19']['table'][0]['Share of respondents %']}%"),
- ("Q20", "الرضا والعلاقات", f"ارتباط الخبرة {A['Q20']['workexp']['rho']}، حالة العمل p={A['Q20']['employment']['p']}"),
- ("Q21", "الثقة حسب الدور", f"أعلى {A['Q21']['trust_by_role'][0]['group']} = {A['Q21']['trust_by_role'][0]['mean']}"),
- ("Q22", "الخلاصة", "سوق شاب، AI يومي بثقة حذرة، ومرتبات متطرفة بين الدول والسنين"),
-]
-answers = pd.DataFrame(rows, columns=["السؤال", "المحور", "أهم رقم"])
-answers"""),
+    "__ANSWERS__",
 
     md("""## 10. الخلاصة
 - الداتا اتنضفت واتعوّضت بقرار مكتوب لكل عمود، وكل رقم في النوتبوك ده ممكن يتكرر بأمر واحد.
@@ -295,7 +418,13 @@ answers"""),
 def main() -> int:
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     notebook = nbf.v4.new_notebook()
-    notebook["cells"] = CELLS
+    cells = []
+    for cell in CELLS:
+        if cell == "__ANSWERS__":
+            cells.extend(answers_cells())
+        else:
+            cells.append(cell)
+    notebook["cells"] = cells
     notebook["metadata"] = {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"},
@@ -314,7 +443,7 @@ def main() -> int:
         if cell["cell_type"] == "code" and cell.get("outputs")
     )
     print(f"written {OUT}")
-    print(f"executed {len(CELLS)} cells in {elapsed:.1f}s ({outputs} cells carry output)")
+    print(f"executed {len(cells)} cells in {elapsed:.1f}s ({outputs} cells carry output)")
     return 0
 
 

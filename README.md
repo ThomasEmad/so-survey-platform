@@ -79,8 +79,12 @@ tests/                  pipeline and interface tests
 - `docs/imputation_ar.pdf` - the imputation plan: every column, its method and why.
 - `docs/documentation_ar.pdf` - project documentation (Arabic, English technical terms).
 - `docs/slides_ar.pdf` and `docs/slides_ar.pptx` - presentation slides.
-- `notebooks/Stack_Overflow_Analysis.ipynb` - the analysis as a notebook, run top to
-  bottom with outputs saved (`python scripts/build_notebook.py` rebuilds and re-runs it).
+- `notebooks/Stack_Overflow_Analysis.ipynb` - the whole project as a notebook, run top to
+  bottom with outputs saved: load, quality, cleaning, the imputation plan, EDA, charts,
+  preprocessing, then Q1 to Q22 each in its own cell, ending with a cell that checks every
+  answer against `docs/answers_data.json` (the file the answers PDF is built from).
+  `python scripts/build_notebook.py` rebuilds and re-runs it; open it with Jupyter
+  (`pip install notebook`) if you want to run it yourself.
 
 ## Notes
 
