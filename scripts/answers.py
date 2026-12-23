@@ -217,7 +217,17 @@ def main() -> int:
         "best": missing_raw.tail(3).to_dict(orient="records"),
         "columns_with_missing": int((missing_raw["missing"] > 0).sum()),
         "overall_cells_missing_pct": round(float(raw.isna().mean().mean() * 100), 2),
-        "clean_overall_missing_pct": round(float(clean.isna().mean().mean() * 100), 2),
+        # Measured on the real survey columns only: the derived score columns
+        # (age_midpoint, sentiment_score, trust_score, ai_daily_score) are helpers
+        # computed from answers, so a blank there is not a blank in the data.
+        "clean_overall_missing_pct": round(
+            float(clean[[c for c in clean.columns if c not in
+                         ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score")]]
+                  .isna().mean().mean() * 100), 2),
+        "clean_missing_cells": int(
+            clean[[c for c in clean.columns if c not in
+                   ("age_midpoint", "sentiment_score", "trust_score", "ai_daily_score")]]
+            .isna().sum().sum()),
     }
 
     answers["Q3"] = {
@@ -446,15 +456,18 @@ def main() -> int:
     dont_use = int(clean["AISelect"].astype(str).str.contains("don’t use AI tools", na=False).sum())
     answers["Q16"] = {
         "table": ai_select.to_dict(orient="records"),
-        "answered": int(clean["AISelect"].notna().sum()),
-        "dont_use_share": pct(dont_use, clean["AISelect"].notna().sum()),
-        "options_total": int(clean["AISelect"].dropna().astype(str).str.split(";").explode().str.strip().nunique()),
+        "answered": int(reportable(clean["AISelect"]).notna().sum()),
+        "dont_use_share": pct(dont_use, reportable(clean["AISelect"]).notna().sum()),
+        "options_total": int(reportable(clean["AISelect"]).dropna().astype(str).str.split(";").explode().str.strip().nunique()),
     }
-    daily_answered = clean["AIDaily"].notna().sum()
+    # The "Not stated" label is a non-answer, not an answer: every share below is over
+    # the people who actually answered the question.
+    daily_values = reportable(clean["AIDaily"])
+    daily_answered = daily_values.notna().sum()
     not_every_day = int((clean["AIDaily"] == "<1 hour and not every day").sum())
     every_day = int(clean["AIDaily"].isin(["<1 hour every day", "1-2 hours/day", "2-4 hours/day", "4+ hours/day"]).sum())
     answers["Q17"] = {
-        "table": frequency_table(clean["AIDaily"], 10).to_dict(orient="records"),
+        "table": frequency_table(daily_values, 10).to_dict(orient="records"),
         "answered": int(daily_answered),
         "daily_share": pct(every_day, daily_answered),
         "not_every_day_share": pct(not_every_day, daily_answered),
@@ -464,8 +477,8 @@ def main() -> int:
         "heavy_share": pct((clean["ai_daily_score"] >= 4).sum(), clean["ai_daily_score"].notna().sum()),
     }
     answers["Q18"] = {
-        "sentiment": frequency_table(clean["AISentiment"], 10).to_dict(orient="records"),
-        "trust": frequency_table(clean["AITrust"], 10).to_dict(orient="records"),
+        "sentiment": frequency_table(reportable(clean["AISentiment"]), 10).to_dict(orient="records"),
+        "trust": frequency_table(reportable(clean["AITrust"]), 10).to_dict(orient="records"),
         "sentiment_mean": round(float(clean["sentiment_score"].dropna().mean()), 2),
         "trust_mean": round(float(clean["trust_score"].dropna().mean()), 2),
         "favorable_share": pct(clean["sentiment_score"].isin([4, 5]).sum(), clean["sentiment_score"].notna().sum()),
@@ -476,7 +489,7 @@ def main() -> int:
     }
     answers["Q19"] = {
         "table": multi_select_frequency(clean, "AIWorkCurrentlyUse", 12).to_dict(orient="records"),
-        "answered": int(clean["AIWorkCurrentlyUse"].notna().sum()),
+        "answered": int(reportable(clean["AIWorkCurrentlyUse"]).notna().sum()),
     }
 
     # ---------------------------------------------------------------- Q20/Q21

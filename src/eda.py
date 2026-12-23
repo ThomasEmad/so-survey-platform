@@ -98,6 +98,11 @@ def multi_select_frequency(
     respondent, so the percentages are 'share of respondents who use it'.
     """
     values = df[column].dropna().astype(str)
+    # The imputation plan fills a skipped multi-select with a label. It is not an
+    # option anybody chose, so it is counted separately and kept out of the shares.
+    label = "Not stated"
+    label_rows = int((values.str.strip().str.lower() == label.lower()).sum())
+    values = values[values.str.strip().str.lower() != label.lower()]
     if values.empty:
         return pd.DataFrame(columns=["Option", "Count", "Share of respondents %"])
     exploded = (

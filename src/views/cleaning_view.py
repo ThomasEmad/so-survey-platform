@@ -125,11 +125,11 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
 
     with st.expander("8b. Automatic imputation (every column, with a reason)", expanded=False):
         st.caption(
-            "Fills every column that can be defended, and records why for each one: "
-            "median for skewed numbers, mean for symmetric ones, the most common value "
-            "for a categorical column with little missing data, a separate 'Not stated' "
-            "group when filling the mode would flood one category, and left missing when "
-            "more than half the column is empty or the column is a multi-select."
+            "Every column gets a method chosen from its own statistics, and the run ends with no "
+            "blank cells: median or mean for numbers (median when the column is skewed), the most "
+            "common value for a categorical column with little missing data, and an explicit "
+            "'Not stated' label for a multi-select list or a column too empty to estimate. A label "
+            "is not a guess at the value — it keeps the non-answer visible as its own group."
         )
         from ..imputation import METHOD_CHOICES, build_imputation_plan, plan_summary, rebuild_plan_reasons
 
@@ -138,10 +138,11 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
             st.info("No missing values in this dataset.")
         else:
             st.write(
-                "Nothing is applied yet. Change any method below and the reason and the fill value "
-                "update to match your choice; Apply uses exactly what is on screen."
+                "These defaults are already filled in and Apply runs them, so doing nothing is a "
+                "valid path. Change any method and the reason and the fill value follow your choice; "
+                "Apply uses exactly what is on screen."
             )
-            editable = auto_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill value"]].copy()
+            editable = auto_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value"]].copy()
             # One text column, or the table mixes floats and strings and the grid fails to render.
             editable["Fill value"] = editable["Fill value"].astype(str)
             edited = st.data_editor(
@@ -149,7 +150,7 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
                 width="stretch",
                 height=320,
                 hide_index=True,
-                disabled=["Column", "Type", "Missing", "Missing %"],
+                disabled=["Column", "Type", "Missing", "Missing %", "Fill type"],
                 column_config={
                     "Method": st.column_config.SelectboxColumn(
                         "Method", options=METHOD_CHOICES, required=True,
@@ -161,15 +162,19 @@ def _plan_controls(df: pd.DataFrame, profile: pd.DataFrame) -> CleaningPlan:
             edited = rebuild_plan_reasons(df, edited)
             edited["Fill value"] = edited["Fill value"].astype(str)
             st.write("**Chosen method and reason** — this is exactly what Apply will do:")
-            st.dataframe(edited[["Column", "Method", "Fill value", "Why"]], width="stretch", height=260)
+            st.dataframe(edited[["Column", "Method", "Fill type", "Fill value", "Why"]],
+                         width="stretch", height=260)
             summary = plan_summary(edited)
             st.write(
                 f"{summary['columns']} column(s) with missing values: "
-                f"{summary['filled']} will be filled ({summary['cells_filled']:,} cells), "
-                f"{summary['left']} left missing on purpose."
+                f"{summary['filled']} will be filled ({summary['cells_filled']:,} cells) — "
+                f"{summary['estimate_columns']} by estimate, {summary['label_columns']} by a label — "
+                f"{summary['left']} left blank on purpose."
             )
             plan.auto_impute = st.checkbox(
-                "Apply this imputation plan", value=False, key="auto_impute"
+                "Apply this imputation plan (on by default — untick to keep the blanks)",
+                value=True,
+                key="auto_impute",
             )
             st.session_state["edited_imputation_plan"] = edited if plan.auto_impute else None
 
@@ -200,6 +205,9 @@ def render(df: pd.DataFrame) -> None:
         with st.spinner("Cleaning..."):
             cleaned, log = apply_cleaning(df, plan, profile)
         st.session_state["df_clean"] = cleaned
+        from ..ui import bump_data_version
+
+        bump_data_version()
         st.session_state["cleaning_log"] = log
         st.session_state["quality_clean"] = None
         st.session_state["quality_raw"] = None

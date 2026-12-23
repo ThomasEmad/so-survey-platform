@@ -27,7 +27,7 @@ class CleaningPlan:
     auto_convert_types: bool = True
     convert_columns: dict[str, str] = field(default_factory=dict)  # column -> target type
     impute: dict[str, str] = field(default_factory=dict)  # column -> strategy
-    auto_impute: bool = False  # fill every column the imputation plan allows
+    auto_impute: bool = True  # apply the imputation plan's defaults; nothing is left blank
     impute_values: dict[str, str] = field(default_factory=dict)  # column -> constant
     drop_rows_missing_pct: float | None = None  # drop rows above this % of missing
     drop_duplicates: bool = True

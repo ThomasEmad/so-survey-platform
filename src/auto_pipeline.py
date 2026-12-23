@@ -18,7 +18,16 @@ import pandas as pd
 
 from .cleaning import CleaningPlan, apply_cleaning
 from .config import DEFAULT_UNKNOWN_MARKERS
-from .imputation import METHOD_LEFT, apply_imputation, build_imputation_plan, plan_summary
+from .imputation import (
+    METHOD_CONSTANT,
+    METHOD_LEFT,
+    METHOD_MEAN,
+    METHOD_MEDIAN,
+    METHOD_MODE,
+    apply_imputation,
+    build_imputation_plan,
+    plan_summary,
+)
 from .profiling import overview
 from .quality import build_quality_report, duplicate_report
 from .schema import analyse_columns, column_profile
@@ -206,6 +215,8 @@ def run_auto_pipeline(df: pd.DataFrame) -> dict:
             (final_plan["Method"].ne(METHOD_LEFT)).sum() if not final_plan.empty else 0
         ),
         "columns_left": int((final_plan["Method"] == METHOD_LEFT).sum() if not final_plan.empty else 0),
+        "estimate_columns": int((final_plan["Method"].isin([METHOD_MEAN, METHOD_MEDIAN, METHOD_MODE])).sum() if not final_plan.empty else 0),
+        "label_columns": int((final_plan["Method"] == METHOD_CONSTANT).sum() if not final_plan.empty else 0),
         "steps": len(steps),
         "skipped": len(skipped),
     }
@@ -214,8 +225,9 @@ def run_auto_pipeline(df: pd.DataFrame) -> dict:
             "Result",
             f"{summary['rows_before']:,} -> {summary['rows_after']:,} rows, "
             f"{cells_before:,} -> {cells_after:,} missing cells, "
-            f"{summary['columns_filled']} column(s) imputed, "
-            f"{summary['columns_left']} left missing on purpose",
+            f"{summary['columns_filled']} column(s) filled "
+            f"({summary['estimate_columns']} by estimate, {summary['label_columns']} by label), "
+            f"{cells_after:,} cells still blank",
             rows_start,
             len(cleaned),
         )

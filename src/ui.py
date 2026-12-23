@@ -29,6 +29,23 @@ def init_state() -> None:
     st.session_state.setdefault("unknown_markers", list(DEFAULT_UNKNOWN_MARKERS))
 
 
+def data_version() -> int:
+    """A counter that changes every time the working data changes.
+
+    Download widgets and cached reports key off it, so nothing built from an
+    earlier frame can be served after a clean, an imputation or a reset.
+    """
+    return int(st.session_state.get("data_version", 0))
+
+
+def bump_data_version() -> int:
+    st.session_state["data_version"] = data_version() + 1
+    # Anything built from the old frame is now void.
+    for key in ("workbook", "workbook_version", "report_pdf", "report_version"):
+        st.session_state.pop(key, None)
+    return st.session_state["data_version"]
+
+
 def current_df() -> pd.DataFrame | None:
     """The frame every analysis page reads: cleaned data if present."""
     return st.session_state.get("df_clean") if st.session_state.get("df_clean") is not None else st.session_state.get("df_raw")
@@ -44,6 +61,7 @@ def load_into_state(file_bytes: bytes, filename: str, sheet: str | None = None) 
     df, type_log = auto_convert_types(result.df)
     st.session_state["df_raw"] = df
     st.session_state["df_clean"] = None
+    bump_data_version()
     st.session_state["dataset_name"] = filename
     st.session_state["load_warnings"] = result.warnings + type_log
     st.session_state["cleaning_log"] = []
@@ -57,6 +75,7 @@ def load_into_state(file_bytes: bytes, filename: str, sheet: str | None = None) 
 def reset_cleaning() -> None:
     """Go back to the raw data, discarding the cleaning result."""
     st.session_state["df_clean"] = None
+    bump_data_version()
     st.session_state["cleaning_log"] = []
 
 
@@ -167,6 +186,7 @@ def auto_run_block() -> None:
             with st.spinner("Running the automatic pass..."):
                 result = run_auto_pipeline(raw)
             st.session_state["df_clean"] = result["df"]
+            bump_data_version()
             st.session_state["cleaning_log"] = result["log"]
             st.session_state["auto_result"] = result
             st.session_state["quality_raw"] = None

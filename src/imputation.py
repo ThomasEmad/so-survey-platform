@@ -60,67 +60,94 @@ def recommend_method(
 ) -> tuple[str, str, str]:
     """Return (method, constant_value, reason) for one column.
 
-    The reason is written for a reader who will be asked "why that method?".
+    Every column gets a method: the run must end with no blank cells. Two kinds of
+    fill are allowed, and the plan says which one a column got:
+
+    * an estimate (mean, median, mode) - a value computed from the answers that exist;
+    * a label ("Not stated") - not a guess at the value, an explicit group that keeps
+      the non-answer visible and keeps the column analysable.
+
+    A number is never turned into a label: a numeric column stays numeric, because a
+    text label there would end every count, mean and correlation on it.
     """
     if missing_share <= 0:
         return "none", "", "No missing values, nothing to fill."
 
+    observed = series.dropna()
+    # A numeric column can arrive as text (junk codes, stray spaces): coerce before deciding.
+    numeric = (
+        pd.to_numeric(series, errors="coerce")
+        if pd.api.types.is_numeric_dtype(series) or role == "numeric"
+        else None
+    )
+    is_numeric = numeric is not None and numeric.notna().sum() > 0
+
     if role == ROLE_ID:
-        return METHOD_LEFT, "", (
-            "Identifier column: filling it would create duplicate or fake keys."
+        return METHOD_CONSTANT, constant, (
+            "Identifier column: a placeholder label keeps every row addressable, and the "
+            "column is never used in the analysis, so nothing is claimed about a person."
         )
 
     if role == ROLE_MULTI:
-        return METHOD_LEFT, "", (
-            "Multi-select column: an empty cell means the respondent did not answer "
-            "this question, not that the data is missing. Filling it would invent "
-            "people who use a technology they never named."
+        return METHOD_CONSTANT, constant, (
+            "Multi-select column: an empty cell means the respondent skipped the question, "
+            f"not that the data is missing. A separate '{constant}' label keeps the blank "
+            "visible instead of inventing people who use a technology they never named, "
+            "and it is left out of the option counts."
         )
 
-    if missing_share > MAX_IMPUTABLE_SHARE:
-        return METHOD_LEFT, "", (
-            f"{missing_share:.1f}% missing: filling more than half the column would "
-            "replace the real distribution with an invented one, so it stays missing "
-            "and every question on it is answered by the people who did answer."
-        )
-
-    is_numeric = pd.api.types.is_numeric_dtype(series)
-
-    if is_numeric:
-        skew = _skew(series)
-        if abs(skew) < SYMMETRIC_SKEW:
-            return METHOD_MEAN, "", (
-                f"Numeric and close to symmetric (skew {skew:+.2f}), so the mean sits "
-                "near the middle of the distribution and is the natural fill."
+    if not is_numeric:
+        values = observed.astype(str)
+        cardinality = int(values.nunique())
+        mode = values.mode()
+        mode_share = float((values == mode.iloc[0]).mean() * 100) if not mode.empty else 0.0
+        if missing_share <= MAX_MODE_SHARE_FOR_CATEGORICAL:
+            return METHOD_MODE, "", (
+                f"Categorical with {cardinality} values and only {missing_share:.1f}% missing: "
+                f"filling with the most common value '{mode.iloc[0] if not mode.empty else ''}' "
+                f"({mode_share:.1f}% of those who answered) keeps the distribution close to "
+                "what it was."
             )
-        direction = "high" if skew > 0 else "low"
-        return METHOD_MEDIAN, "", (
-            f"Numeric and skewed {direction} (skew {skew:+.2f}): the mean is pulled by "
-            "the tail, the median is not, so the median is the safer fill."
+        return METHOD_CONSTANT, constant, (
+            f"{missing_share:.1f}% missing across {cardinality} distinct values: too empty to "
+            f"guess a value for, so the blanks carry an explicit '{constant}' label. That is a "
+            "label, not an estimate: it says 'this person did not say', and it keeps every "
+            "count on the column possible."
         )
 
-    # Categorical / ordinal / range label
-    values = series.dropna().astype(str)
-    cardinality = int(values.nunique())
-    mode = values.mode()
-    mode_share = float((values == mode.iloc[0]).mean() * 100) if not mode.empty else 0.0
-
-    if missing_share <= MAX_MODE_SHARE_FOR_CATEGORICAL:
-        return METHOD_MODE, "", (
-            f"Categorical with {cardinality} values and only {missing_share:.1f}% missing: "
-            f"filling with the most common value '{mode.iloc[0] if not mode.empty else ''}' "
-            f"({mode_share:.1f}% of those who answered) keeps the distribution close to "
-            "what it was."
-        )
-
-    kind = "Categorical" if cardinality <= 50 else "Text"
-    return METHOD_CONSTANT, constant, (
-        f"{kind} with {cardinality} distinct values and {missing_share:.1f}% missing: filling "
-        f"with the most common value would push one category to "
-        f"{(mode_share * (100 - missing_share) / 100 + missing_share):.0f}% of the column. "
-        f"A separate '{constant}' group keeps the real answers untouched and leaves the "
-        "non-answers visible as their own group."
+    # Numeric: estimate from the values that exist, and say when the column is thin.
+    thin = (
+        f" {missing_share:.1f}% of the column was empty, so this is an estimate, not a "
+        "measurement."
+        if missing_share > MAX_IMPUTABLE_SHARE
+        else ""
     )
+    skew = _skew(numeric)
+    if abs(skew) < SYMMETRIC_SKEW:
+        return METHOD_MEAN, "", (
+            f"Numeric and close to symmetric (skew {skew:+.2f}), so the mean sits near the "
+            "middle of the distribution and is the natural fill." + thin
+        )
+    direction = "high" if skew > 0 else "low"
+    return METHOD_MEDIAN, "", (
+        f"Numeric and skewed {direction} (skew {skew:+.2f}): the mean is pulled by the tail, "
+        "the median is not, so the median is the safer fill." + thin
+    )
+
+
+def fill_kind(method: str, role: str) -> str:
+    """What kind of fill a method is, in the words the plan table shows."""
+    if method in ("none", METHOD_LEFT):
+        return "left blank"
+    if method == METHOD_CONSTANT:
+        return "label, not an estimate"
+    if method == METHOD_MODE:
+        return "estimate (most common value)"
+    if method == METHOD_MEDIAN:
+        return "estimate (median)"
+    if method == METHOD_MEAN:
+        return "estimate (mean)"
+    return ""
 
 
 def build_imputation_plan(
@@ -145,13 +172,15 @@ def build_imputation_plan(
                 "Missing": missing,
                 "Missing %": round(share, 2),
                 "Method": method,
+                "Fill type": fill_kind(method, row["Detected role"]),
                 "Fill value": value,
                 "Why": reason,
                 "Skew": round(_skew(series), 2) if pd.api.types.is_numeric_dtype(series) else None,
                 "Distinct": int(series.nunique(dropna=True)),
             }
         )
-    columns = ["Column", "Type", "Missing", "Missing %", "Method", "Fill value", "Why", "Skew", "Distinct"]
+    columns = ["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value",
+               "Why", "Skew", "Distinct"]
     if not rows:
         return pd.DataFrame(columns=columns)
     return pd.DataFrame(rows)[columns].sort_values("Missing %", ascending=False).reset_index(drop=True)
@@ -193,8 +222,15 @@ def reason_for_method(
         return f"Median: the column is skewed ({skew:+.2f}), so the mean would be pulled by the tail and the median would not.{note}"
     if method == METHOD_MEAN:
         skew = _skew(series)
-        note = "" if abs(skew) < SYMMETRIC_SKEW else " Note: this column is skewed, so the median is usually the safer fill."
-        return f"Mean: with skew {skew:+.2f} the mean sits near the middle of the distribution.{note}"
+        if abs(skew) < SYMMETRIC_SKEW:
+            return (
+                f"Mean: with skew {skew:+.2f} the mean sits near the middle of the distribution, "
+                "so it is a fair summary of a typical respondent."
+            )
+        return (
+            f"Mean: skew {skew:+.2f} means this column is not symmetric, so the mean is pulled "
+            "toward the tail — you chose it, but the median is usually the safer fill here."
+        )
     if method == METHOD_MODE:
         mode = values.mode()
         share = float((values == mode.iloc[0]).mean() * 100) if not mode.empty else 0.0
@@ -213,12 +249,13 @@ def rebuild_plan_reasons(df: pd.DataFrame, plan: pd.DataFrame, constant: str = C
     out = plan.copy()
     if out.empty:
         return out
-    reasons, values = [], []
+    reasons, values, kinds = [], [], []
     for _, row in out.iterrows():
         column, method = row["Column"], row["Method"]
         if column not in df.columns:
             reasons.append(row.get("Why", ""))
             values.append(row.get("Fill value", ""))
+            kinds.append(row.get("Fill type", fill_kind(method, row.get("Type", ""))))
             continue
         series = df[column]
         share = float(series.isna().mean() * 100)
@@ -233,8 +270,10 @@ def rebuild_plan_reasons(df: pd.DataFrame, plan: pd.DataFrame, constant: str = C
                 values.append("" if filled is None else str(filled))
         else:
             values.append("")
+        kinds.append(fill_kind(method, row.get("Type", "")))
     out["Why"] = reasons
     out["Fill value"] = values
+    out["Fill type"] = kinds
     return out
 
 
@@ -266,7 +305,15 @@ def apply_imputation(
         if column not in out.columns or method in ("none", METHOD_LEFT):
             continue
         before = int(out[column].isna().sum())
+        if method in (METHOD_MEDIAN, METHOD_MEAN) and not pd.api.types.is_numeric_dtype(out[column]):
+            out[column] = pd.to_numeric(out[column], errors="coerce")
+            before = int(out[column].isna().sum())
         value = row["Fill value"] if method == METHOD_CONSTANT else fill_value(out[column], method, constant)
+        if value is None or (isinstance(value, float) and np.isnan(value)):
+            # Nothing to estimate from (an empty column): fall back to the label so the
+            # run still ends with no blanks, and say so.
+            value = constant
+            method = METHOD_CONSTANT
         out[column] = out[column].fillna(value)
         after = int(out[column].isna().sum())
         log.append(
@@ -291,10 +338,14 @@ def plan_summary(plan: pd.DataFrame) -> dict:
         return {"columns": 0, "filled": 0, "left": 0, "cells_filled": 0}
     left = plan[plan["Method"].isin([METHOD_LEFT, "none"])]
     filled = plan[~plan["Method"].isin([METHOD_LEFT, "none"])]
+    labels = filled[filled["Method"] == METHOD_CONSTANT]
+    estimates = filled[filled["Method"] != METHOD_CONSTANT]
     return {
         "columns": int(len(plan)),
         "filled": int(len(filled)),
         "left": int(len(left)),
         "cells_filled": int(filled["Missing"].sum()),
         "cells_left": int(left["Missing"].sum()),
+        "label_columns": int(len(labels)),
+        "estimate_columns": int(len(estimates)),
     }

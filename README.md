@@ -7,7 +7,10 @@ Mining final project on the Stack Overflow Developer Survey 2026 dataset, but no
 the code knows about that dataset.
 
 One button at the top runs the whole pass (detect, clean, impute, analyse, chart) and
-prints a report of what it did.
+prints a report of what it did. The pass ends with **no blank cells**: every column gets a
+method chosen from its own statistics — an estimate (mean, median, most common value) or an
+explicit "Not stated" label where a number would invent data — and the plan is shown, editable
+and applied by default, so doing nothing is a valid path.
 
 ## Run it
 
@@ -45,7 +48,9 @@ the "works on a different dataset" claim can be shown without hunting for a CSV.
 ```bash
 python tests/test_pipeline.py
 python tests/test_app_pages.py
-python tests/test_imputation_plan_ui.py   # changes two methods in the plan and proves Apply used them
+python tests/test_zero_blanks.py         # counts blank cells in the cleaned data on three datasets
+python tests/test_imputation_plan_ui.py  # changes two methods in the plan and proves Apply used them
+python tests/test_export_fresh.py        # parses the downloaded CSV, Excel and PDF back from the buttons
 ```
 
 ## Project layout
@@ -79,7 +84,7 @@ tests/                  pipeline and interface tests
 - `docs/imputation_ar.pdf` - the imputation plan: every column, its method and why.
 - `docs/documentation_ar.pdf` - project documentation (Arabic, English technical terms).
 - `docs/slides_ar.pdf` and `docs/slides_ar.pptx` - presentation slides.
-- `notebooks/Stack_Overflow_Analysis.ipynb` - the whole project as a notebook, run top to
+- `notebooks/Stack_Overflow_Analysis.ipynb` - the whole project as an English notebook, run top to
   bottom with outputs saved: load, quality, cleaning, the imputation plan, EDA, charts,
   preprocessing, then Q1 to Q22 each in its own cell, ending with a cell that checks every
   answer against `docs/answers_data.json` (the file the answers PDF is built from).

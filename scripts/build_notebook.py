@@ -32,28 +32,28 @@ def code(text: str) -> nbf.NotebookNode:
 # which is the source of docs/answers_ar.pdf. The code is lifted from
 # scripts/answers.py at build time, so the notebook cannot drift from the document.
 ANSWERS_MD = {
-    "Q1": ("حجم الداتا", "عدّ الصفوف والأعمدة قبل التنظيف وبعده — القياس الأول لأي تحليل."),
-    "Q2": ("جودة البيانات: النقص", "جدول نقص لكل عمود ونسبته من إجمالي الخلايا، قبل التنظيف وبعده."),
-    "Q3": ("جودة البيانات: التكرار", "تكرار بالحرف على كل الأعمدة، وشبه تكرار على الأعمدة غير المعرّفة بشرط 5 إجابات على الأقل."),
-    "Q4": ("جودة البيانات: التنسيق", "مسافات زائدة واختلاف حالة الحروف في كل عمود نصي."),
-    "Q5": ("القيم غير المنطقية", "قواعد معقولية: Age لازم يكون فئة، WorkExp 0-60، YearsCode 0-70، والمرتب 1-5,000,000."),
-    "Q6": ("الديموغرافيا", "جدول تكرار للفئة العمرية والدول، والنسبة على اللي جاوبوا مش على كل الصفوف."),
-    "Q7": ("التعليم وحالة العمل", "جدول تكرار للتعليم وحالة العمل، ونسبة كل فئة من اللي جاوبوا."),
-    "Q8": ("الدور والمجال", "جدول تكرار للأدوار والمجالات، ونسبة كل فئة."),
-    "Q9": ("الخبرة", "الوسيط والربعيات لسنين الخبرة وسنين الكود، وارتباط سبيرمان بينهم."),
-    "Q10": ("حجم الشركة", "جدول تكرار لحجم الشركة وأكثر فئة شيوعًا."),
-    "Q11": ("الرضا الوظيفي", "توزيع الرضا من 0 لـ10، مع الوسيط والمتوسط ونسبة الراضين 7+."),
-    "Q12": ("المرتبات", "وسيط ومتوسط المرتب السنوي المحوّل، والفرق بينهم بيوضح أثر القيم المتطرفة."),
-    "Q13": ("المرتب حسب الدولة والدور", "وسيط المرتب لكل دولة ودور وسنين خبرة، والمقارنة بين أعلى وأقل فئة."),
-    "Q14": ("اللغات", "عدّ الاختيارات في الأعمدة متعددة الاختيار: المستخدمة والمطلوبة، والفجوة بينهم."),
-    "Q15": ("التكنولوجي ستاك", "نفس العدّ لقواعد البيانات والسحابة والفريمورك والـ IDE."),
-    "Q16": ("استخدام أدوات AI", "عدّ اختيارات أدوات الـ AI ونسبة اللي مش بيستخدموها."),
-    "Q17": ("الاستخدام اليومي", "نسبة اللي بيستخدموا AI كل يوم، ونسبة الاستخدام الثقيل (ساعتين أو أكتر)."),
-    "Q18": ("الاتجاه والثقة", "توزيع الاتجاه نحو AI والثقة فيه، ونسبة الإيجابي وثقة عالية."),
-    "Q19": ("AI في الشغل", "عدّ حالات استخدام AI في الشغل."),
-    "Q20": ("العلاقات", "اختبارات علاقة: سبيرمان للخبرة، وKruskal-Wallis لحالة العمل والدولة، مع p-value."),
-    "Q21": ("الثقة حسب الدور", "متوسط الثقة في AI لكل دور وحالة عمل، مع اختبار الفروق."),
-    "Q22": ("الخلاصة", "تجميع أهم النتائج من الأرقام اللي فوق في ثلاث نقاط."),
+    "Q1": ("Dataset size", "Count the rows and columns before and after cleaning - the first measurement of any analysis."),
+    "Q2": ("Data quality: missing values", "A table of missing values per column and its share of all cells, before and after cleaning."),
+    "Q3": ("Data quality: duplicates", "Exact duplicates over every column, and near duplicates over the non-identifier columns with at least 5 answers."),
+    "Q4": ("Data quality: formatting", "Stray spaces and inconsistent letter case in every text column."),
+    "Q5": ("Implausible values", "Plausibility rules: Age must be a band, WorkExp 0-60, YearsCode 0-70, pay 1-5,000,000."),
+    "Q6": ("Demographics", "Frequency tables for age groups and countries, with shares over the people who answered."),
+    "Q7": ("Education and employment", "Frequency tables for education and employment status, with the share of each category."),
+    "Q8": ("Roles and industries", "Frequency tables for roles and industries, with the share of each category."),
+    "Q9": ("Experience", "Median and quartiles for work experience and coding experience, and Spearman correlation between them."),
+    "Q10": ("Organisation size", "Frequency table for organisation size and the most common category."),
+    "Q11": ("Job satisfaction", "The 0-10 satisfaction distribution with its median, mean and the share scoring 7 or more."),
+    "Q12": ("Compensation", "Median and mean annual converted pay; the gap between them shows the pull of the tail."),
+    "Q13": ("Pay by country and role", "Median pay per country and role, and the comparison between the highest and lowest groups."),
+    "Q14": ("Programming languages", "Option counts in the multi-select columns: used and wanted, and the gap between them."),
+    "Q15": ("Technology stack", "The same option counts for databases, cloud platforms, frameworks and IDEs."),
+    "Q16": ("AI tool use", "Option counts for AI tools, and the share who do not use them."),
+    "Q17": ("Daily AI use", "The share who use AI every day, and the share of heavy use (two hours a day or more)."),
+    "Q18": ("Sentiment and trust", "The distribution of sentiment toward AI and trust in AI, with the favourable and high-trust shares."),
+    "Q19": ("AI at work", "Option counts for the AI use cases reported at work."),
+    "Q20": ("Relationships", "Association tests: Spearman for experience, Kruskal-Wallis for employment status and country, with p-values."),
+    "Q21": ("Trust by role", "Mean AI trust per role and employment status, with the test of the differences."),
+    "Q22": ("Summary", "The three most important findings, gathered from the numbers above."),
 }
 
 VERIFY = """def same(a, b):
@@ -123,34 +123,35 @@ def answers_cells() -> list:
     cells = [
         md("""<a id="sec9"></a>
 
-## 9. الإجابات على أسئلة التحليل (Q1-Q22)
-كل سؤال في خلية لوحده: السؤال وطريقة الحساب، وبعده الكود اللي بيحسبه، والنتيجة محفوظة في الملف
-عشان تبان من غير ما تعيد التشغيل. الكود نفسه هو اللي بيولّد `docs/answers_data.json`، ومنه
-بيتبني `docs/answers_ar.pdf`، فالأرقام لازم تطلع زي المستند بالظبط — وفيه خلية تحقق في الآخر بتقارن."""),
-        code("""# تحديث أرقام المستند من نفس السكريبت (نفس الحساب اللي في الخلايا اللي جاية)
+## 9. The 22 analysis questions (Q1-Q22)
+One cell per question: the question and its method, then the code that computes it, with the result
+saved in the file so it is visible without re-running. The code is the same code that writes
+`docs/answers_data.json`, which the answers document is built from, so the numbers have to match it
+exactly - and the last cell of this section checks that they do."""),
+        code("""# Refresh the answers file from the same script the next cells follow
 out = subprocess.run([sys.executable, "scripts/answers.py", "--impute"],
                      cwd=ROOT, capture_output=True, text=True)
 print(out.stdout[-300:] or out.stderr[-300:])"""),
-        md("""### نفس مسار الحساب
-الخلية دي بتحضّر نفس اللي `scripts/answers.py` بيعمله بالظبط: تقرا الملف الخام، بتنضّفه،
-بتعوّض بنفس خطة التعويض، وبتحسب الأعمدة المشتقة. بعدها كل سؤال في خلية لوحده."""),
-        code("answers = {}      # كل خلية بتسجّل إجابتها هنا، عشان Q22 تجمع من اللي قبلها\n"
+        md("""### The same computation path
+This cell does exactly what `scripts/answers.py` does: read the raw file, clean it, apply the same
+imputation plan and compute the derived columns. After it, each question has its own cell."""),
+        code("answers = {}      # every cell registers its answer here, so Q22 can summarise\n"
              + "\n".join(header).rstrip()
-             + "\n\nIMPUTE = True  # نفس تشغيل --impute اللي بيعمل مستند الإجابات (بعد الهيدر عشان ميغطيهاش)\n"
+             + "\n\nIMPUTE = True  # the same as running --impute (set after the header so it is not overwritten)\n"
              + _dedent(prologue).rstrip()
              + "\n\n" + shared
              + "\nprint('answers pipeline ready:', len(raw), 'rows')"),
     ]
     for qid, text in questions:
         area, method = ANSWERS_MD.get(qid, ("", ""))
-        cells.append(md(f"""### {qid} — {area}
+        cells.append(md(f"""### {qid} - {area}
 **{QUESTIONS.get(qid, '')}**
 
-*الطريقة:* {method}"""))
+*Method:* {method}"""))
         cells.append(code(text + f"\nanswers['{qid}'] = {qid}\n\n{qid}"))
-    cells.append(md("""### التحقق: نفس أرقام المستند
-الخلية دي بتقارن كل إجابة اتحسبت هنا بالرقم اللي في `docs/answers_data.json`، اللي منه
-بيتبني `docs/answers_ar.pdf`. لو فيه أي فرق بيطلع بالاسم."""))
+    cells.append(md("""### Check: the same numbers as the document
+This cell compares every answer computed here with the number in `docs/answers_data.json`, the file
+the answers document is built from. Any difference is listed by name."""))
     cells.append(code(VERIFY))
     return cells
 
@@ -182,29 +183,29 @@ QUESTIONS = {
 
 
 CELLS = [
-    md("""# تحليل بيانات Stack Overflow Developer Survey 2026
-### نوتبوك المشروع — من الملف الخام إلى الإجابات
+    md("""# Stack Overflow Developer Survey 2026 — analysis notebook
+### The project, from the raw file to the answers
 
-البروجكت بتاعنا منصّة تحليل أوتوماتيكي، والنوتبوك ده بيعمل نفس الخطوات اللي التطبيق بيعملها،
-بس بشكل مكتوب خطوة خطوة عشان كل رقم يبقى واضح ومتكرر.
+The project itself is an automated analysis platform. This notebook walks the same steps
+in writing, one cell at a time, so every number can be read, explained and reproduced.
 
-**إزاي تشغّله:** من فولدر المشروع، افتح النوتبوك وشغّل الخلايا من الأول للآخر (Run All).
-محتاج بس `pandas` و`numpy` و`matplotlib` و`scikit-learn`، وكلهم في `requirements.txt`.
+**How to run it:** from the project folder, open the notebook and run the cells top to bottom
+(Run All). It needs `pandas`, `numpy`, `matplotlib` and `scikit-learn`, all in `requirements.txt`.
 
-**ترتيب الخطوات:** تحميل الداتا ← جودة البيانات ← التنظيف ← تعويض القيم الناقصة ←
-تحليل استكشافي ← رسومات ← معالجة مسبقة ← نمذجة (إضافة) ← الإجابات.
+**Order:** load → data quality → cleaning → imputation (with the plan shown) → exploratory
+analysis → charts → preprocessing → modelling (extra) → the 22 analysis questions.
 """),
 
-    md("""**المحتويات:** [1. تحميل الداتا](#sec1) · [2. جودة البيانات](#sec2) · [3. التنظيف](#sec3) ·
-[4. تعويض القيم الناقصة](#sec4) · [5. تحليل استكشافي](#sec5) · [6. الرسومات](#sec6) ·
-[7. معالجة مسبقة](#sec7) · [8. النمذجة (إضافة)](#sec8) · [9. الإجابات Q1-Q22](#sec9)"""),
+    md("""**Contents:** [1. Load the data](#sec1) · [2. Data quality](#sec2) · [3. Cleaning](#sec3) ·
+[4. Imputation](#sec4) · [5. Exploratory analysis](#sec5) · [6. Charts](#sec6) ·
+[7. Preprocessing](#sec7) · [8. Modelling (extra)](#sec8) · [9. The 22 questions](#sec9)"""),
 
     code("""import sys, os, subprocess, json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# عشان النوتبوك يلاقي الباكدج بتاعت المشروع لو اشتغل من جوه فولدر notebooks
+# Make the project package importable when the notebook runs from inside notebooks/
 ROOT = os.path.abspath("..") if os.path.basename(os.getcwd()) == "notebooks" else os.path.abspath(".")
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
@@ -216,9 +217,11 @@ plt.rcParams["axes.grid"] = True
 plt.rcParams["grid.alpha"] = 0.25
 print("project root:", ROOT)"""),
 
-    md("""<a id="sec1"></a>\n\n## 1. تحميل الداتا
-الملف الأصلي فيه ورقة واحدة اسمها `Student Dataset`، و24 عمود. بنقراه زي ما هو
-من غير أي تعديل، وبنسجّل شكله الأول عشان نقدر نقارن بعده."""),
+    md("""<a id="sec1"></a>
+
+## 1. Load the data
+The original file has one sheet, `Student Dataset`, with 24 columns. It is read exactly as it
+is, and its shape is recorded first so the effect of every later step can be measured."""),
 
     code("""from src.data_loader import load_dataframe
 from src.schema import analyse_columns, column_profile
@@ -231,9 +234,11 @@ print("shape:", raw.shape)
 print("warnings:", loaded.warnings)
 raw.head(3)"""),
 
-    md("""<a id="sec2"></a>\n\n## 2. جودة البيانات — إيه المشاكل اللي في الملف؟
-قبل أي تحليل بنقيس المشاكل: القيم الناقصة، الصفوف المكررة، اختلاف التنسيق، والقيم المستحيلة.
-القياس ده هو اللي بيحدد خطوات التنظيف اللي بعد كده."""),
+    md("""<a id="sec2"></a>
+
+## 2. Data quality — what is wrong with this file?
+Before any analysis, the problems are measured: missing values, duplicate rows, formatting
+differences and impossible values. Those measurements decide the cleaning steps that follow."""),
 
     code("""from src.profiling import overview, missing_table
 from src.quality import (build_quality_report, duplicate_report, formatting_report,
@@ -254,7 +259,7 @@ for line in report["findings"]:
 
 missing_table(raw).head(10)"""),
 
-    code("""# التكرار والتنسيق والقيم المستحيلة — بالأرقام
+    code("""# Duplicates, formatting and impossible values, in numbers
 dups = duplicate_report(raw, groups["ids"])
 fmt = formatting_report(raw, [c for c in raw.columns if raw[c].dtype == object and c not in groups["ids"]])
 print(f"exact duplicate rows: {dups['exact_count']}")
@@ -267,10 +272,12 @@ fmt[fmt["Needs cleaning"]].head(8)"""),
 
     code("""mixed_format_report(raw).head(6)"""),
 
-    md("""<a id="sec3"></a>\n\n## 3. التنظيف
-بنستخدم نفس خطوات التطبيق بالظبط: توحيد النصوص، إصلاح القيم الرمزية (`?` و`-`)،
-تحويل أكواد «مش عارف» لقيم ناقصة، تحويل الأنواع، وقواعد المعقولية.
-وكل خطوة بتتسجّل في لوج فيه عدد الصفوف والخلايا اللي اتغيرت."""),
+    md("""<a id="sec3"></a>
+
+## 3. Cleaning
+The same steps the application runs: normalise text, repair junk values (`?`, `-`), turn
+"unknown" codes into missing values, convert types, apply plausibility rules and drop
+duplicates. Every step is logged with the rows and cells it changed."""),
 
     code("""from src.cleaning import CleaningPlan, apply_cleaning
 from src.config import DEFAULT_UNKNOWN_MARKERS
@@ -283,7 +290,7 @@ plan = CleaningPlan(
     auto_convert_types=True,
     drop_duplicates=True,
     domain_rules={"WorkExp": (0, 60), "YearsCode": (0, 70), "ConvertedCompYearly": (1, 5_000_000)},
-    auto_impute=False,   # التعويض في الخطوة اللي بعدها عشان نشوف خطته الأول
+    auto_impute=False,   # imputation is the next section, so its plan can be shown first
 )
 
 clean, cleaning_log = apply_cleaning(raw, plan, profile)
@@ -291,65 +298,79 @@ log_table = pd.DataFrame(cleaning_log)
 print(f"{len(raw):,} rows -> {len(clean):,} rows, {raw.shape[1]} -> {clean.shape[1]} columns")
 log_table.head(15)"""),
 
-    md("""<a id="sec4"></a>\n\n## 4. تعويض القيم الناقصة — قرار لكل عمود
-التعويض مش طريقة واحدة للكل. كل عمود واخد طريقة على قد حالته، والسبب مكتوب:
-الوسيط للأرقام المنحرفة، والقيمة الأكثر تكرارًا للفئوي اللي ناقصه قليل،
-ومجموعة «Not stated» مستقلة للفئوي اللي ناقصه كبير، والأعمدة متعددة الاختيار بتفضل ناقصة."""),
+    md("""<a id="sec4"></a>
+
+## 4. Imputation — one decision per column
+Every column gets a method chosen from its own statistics, and the run ends with no blank
+cells. Two kinds of fill, and the table says which one each column got:
+
+* **estimate** — a value computed from the answers that exist: the median for a skewed number,
+  the mean for a symmetric one, the most common value for a categorical column with little missing data.
+* **label** — an explicit "Not stated" group for a multi-select list, for a categorical column too
+  empty to estimate, and for an identifier. It is not a guess at the value, and it is left out of
+  the option counts and the percentages.
+
+A numeric column is never turned into text: a label there would end every count, mean and
+correlation on it."""),
 
     code("""from src.imputation import build_imputation_plan, apply_imputation, plan_summary
 
 imputation_plan = build_imputation_plan(clean)
 print(plan_summary(imputation_plan))
-imputation_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill value"]].head(25)"""),
+imputation_plan[["Column", "Type", "Missing", "Missing %", "Method", "Fill type", "Fill value"]].head(25)"""),
 
     code("""clean, impute_log = apply_imputation(clean, imputation_plan)
-print(f"missing cells after imputation: {int(clean.isna().sum().sum()):,}")
+print(f"blank cells after imputation: {int(clean.isna().sum().sum()):,}")
 print(f"rows: {len(clean):,}")
 pd.DataFrame(impute_log)[["column", "method", "value", "filled"]].head(15)"""),
 
-    md("""<a id="sec5"></a>\n\n## 5. التحليل الاستكشافي
-من هنا كل الأرقام على الداتا بعد التنظيف والتعويض. كل سؤال بيتحسب على اللي عنده قيمة،
-والنسبة على عدد اللي جاوبوا مش على كل الصفوف."""),
+    md("""<a id="sec5"></a>
+
+## 5. Exploratory analysis
+From here on every number is computed on the cleaned data. Each question is answered by the
+people who answered it: the percentages are over respondents who gave a value, not over all rows."""),
 
     code("""from src.eda import frequency_table, multi_select_frequency, numeric_profile
 
-print("== الفئة العمرية ==")
+print("== Age groups ==")
 display(frequency_table(clean["Age"], 6))
-print("== الدول ==")
+print("== Countries ==")
 display(frequency_table(clean["Country"], 6))
-print("== التعليم ==")
+print("== Education ==")
 display(frequency_table(clean["Education"], 5))
-print("== حالة العمل ==")
+print("== Employment ==")
 display(frequency_table(clean["Employment"], 6))"""),
 
-    code("""print("== الأدوار الوظيفية ==")
+    code("""print("== Roles ==")
 display(frequency_table(clean["Role"], 6))
-print("== المجالات ==")
+print("== Industries ==")
 display(frequency_table(clean["Industry"], 5))
-print("== حجم الشركة ==")
+print("== Organisation size ==")
 display(frequency_table(clean["OrgSize"], 6))"""),
 
     code("""for column in ["WorkExp", "YearsCode", "JobSat", "ConvertedCompYearly"]:
     print(column, numeric_profile(clean, column))"""),
 
-    code("""print("== اللغات المستخدمة ==")
+    code("""print("== Languages used ==")
 display(multi_select_frequency(clean, "LanguagesHaveWorkedWith", 10))
-print("== اللغات المطلوبة ==")
+print("== Languages wanted ==")
 display(multi_select_frequency(clean, "LanguagesWantToWorkWith", 8))
-print("== قواعد البيانات ==")
+print("== Databases ==")
 display(multi_select_frequency(clean, "DatabasesHaveWorkedWith", 8))"""),
 
-    code("""print("== استخدام الـ AI ==")
+    code("""print("== AI tools used ==")
 display(multi_select_frequency(clean, "AISelect", 8))
-print("== معدل الاستخدام اليومي ==")
+print("== Daily AI use ==")
 display(frequency_table(clean["AIDaily"], 8))
-print("== الاتجاه والثقة ==")
+print("== Sentiment and trust ==")
 display(frequency_table(clean["AISentiment"], 8))
 display(frequency_table(clean["AITrust"], 8))"""),
 
-    md("""<a id="sec6"></a>\n\n## 6. الرسومات
-الرسومات اللي بتوضح أهم الأرقام. في التطبيق نفس الرسومات تفاعلية، وهنا نسخة ثابتة
-عشان تفضل ظاهرة في النوتبوك."""),
+    md("""<a id="sec6"></a>
+
+## 6. Charts
+The charts that carry the main numbers. In the application the same charts are interactive;
+here they are static so they stay visible in the file."""),
 
     code("""fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 frequency_table(clean["Age"], 6).plot.barh(x="Value", y="Count", ax=axes[0], legend=False, color="#4CC9F0")
@@ -373,9 +394,11 @@ sat.value_counts().sort_index().plot.bar(color="#72EFDD")
 plt.title("Job satisfaction (0-10)"); plt.xlabel("score"); plt.ylabel("respondents"); plt.show()
 print(f"median {sat.median():g} | mean {sat.mean():.2f} | share 7+: {(sat >= 7).mean() * 100:.1f}%")"""),
 
-    md("""<a id="sec7"></a>\n\n## 7. المعالجة المسبقة
-الترميز والقياس اللي بيحوّل الجدول لجدول ميزات رقمي. في التطبيق نفس الحاجة موجودة
-في قسم Preprocessing."""),
+    md("""<a id="sec7"></a>
+
+## 7. Preprocessing
+The encoding and scaling that turn the table into a numeric feature matrix. The application
+has the same step in its Preprocessing section."""),
 
     code("""from src.preprocessing import label_encode, one_hot_encode, scale_columns
 
@@ -389,10 +412,12 @@ print(f"one-hot created {len(created)} columns:", created[:5])
 scaled, params = scale_columns(clean, ["WorkExp", "YearsCode"], "standard")
 display(scaled[["WorkExp", "WorkExp_standard_scaled", "YearsCode", "YearsCode_standard_scaled"]].head(5))"""),
 
-    md("""<a id="sec8"></a>\n\n## 8. النمذجة (إضافة، مش مطلوب في البرّيف)
-البرّيف بيطلب تحليل وتنظيف ومعالجة، مش موديل. الخطوة دي موجودة بس عشان نورّي إن
-جدول المعالجة بيدي موديل يقدر يتعلم منه، وبطريقة سليمة: التنظيف والترميز والقياس
-جوّه الـ Pipeline على صفوف التدريب بس، فالاختبار مش بيتسرّب منه حاجة."""),
+    md("""<a id="sec8"></a>
+
+## 8. Modelling (extra, not required by the brief)
+The brief asks for analysis, cleaning and preprocessing, not a model. This step is here to show
+that the preprocessing output feeds a model, and to do it properly: cleaning, encoding and scaling
+happen inside the pipeline on the training rows only, so the test set does not leak."""),
 
     code("""from src.modeling import train_and_compare, suggest_target
 
@@ -405,12 +430,14 @@ display(result["importance"].head(8))"""),
 
     "__ANSWERS__",
 
-    md("""## 10. الخلاصة
-- الداتا اتنضفت واتعوّضت بقرار مكتوب لكل عمود، وكل رقم في النوتبوك ده ممكن يتكرر بأمر واحد.
-- التطبيق (`streamlit run app.py`) بيعمل نفس الخطوات على أي ملف CSV أو Excel، وفيه زر واحد
-  بيشغّل المسار كله أوتوماتيك.
-- المستندات: `docs/answers_ar.pdf` (الإجابات)، `docs/imputation_ar.pdf` (خطة التعويض)،
-  `docs/documentation_ar.pdf` (التوثيق ودليل العرض)، و`docs/slides_ar.pdf` (الشرائح).
+    md("""## 10. Conclusion
+- The data was cleaned and imputed with a written decision per column, and the run ends with no
+  blank cells. Every number in this notebook can be reproduced with one command.
+- The application (`streamlit run app.py`) runs the same steps on any CSV or Excel file, and one
+  button runs the whole path automatically.
+- Documents: `docs/answers_ar.pdf` (the answers), `docs/imputation_ar.pdf` (the imputation plan),
+  `docs/documentation_ar.pdf` (documentation and demo guide), `docs/slides_ar.pdf` (slides).
+  Those are in Arabic; this notebook is in English.
 """),
 ]
 
