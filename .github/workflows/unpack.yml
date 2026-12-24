@@ -1,0 +1,24 @@
+name: unpack
+on:
+  push:
+    paths:
+      - so-survey-platform.zip
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace the tree with the archive contents
+        run: |
+          set -e
+          cp so-survey-platform.zip /tmp/pkg.zip
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          unzip -q -o /tmp/pkg.zip -d .
+          rm -f .github/workflows/unpack.yml
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Sync the repository with the built package"
+          git push origin HEAD:main
