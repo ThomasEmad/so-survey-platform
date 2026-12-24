@@ -128,7 +128,7 @@ def main() -> int:
     slide = new_slide(prs); bar(slide, prs)
     add_text(slide, "اللي لقيناه في الداتا", 400000, 26, ACCENT, True)
     add_text(slide, f"• {q2['overall_cells_missing_pct']}% من الخلايا ناقصة في {q2['columns_with_missing']} عمود\n"
-                   f"• {q3['exact']} صف مكرر بالحرف، و{q3['near']} شبه مكرر\n"
+                   f"• {q3['exact']} صف مكرر بالحرف، و{q3['near_candidates']} صف ليه توأم — اتشال منهم {q3['near_dropped']} بس\n"
                    f"• {d['Q4']['columns_affected']} عمود فيهم تنسيق مختلف: Country فيه 180 قيمة لـ 140 دولة\n"
                    f"• قيم مستحيلة: 999 و888888888 في المرتبات، و120 سنة خبرة\n"
                    f"• النتيجة: {q1['rows_raw']:,} صف ← {q1['rows_clean']:,} صف", 1200000, 16, TEXT)

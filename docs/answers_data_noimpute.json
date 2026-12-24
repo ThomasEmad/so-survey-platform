@@ -6,7 +6,8 @@
     "columns_clean": 28,
     "rows_removed": 82,
     "duplicates_exact": 43,
-    "duplicates_near": 6,
+    "duplicates_near": 73,
+    "duplicates_near_kept": 1151,
     "columns": [
       "ResponseId",
       "Age",
@@ -235,9 +236,14 @@
   },
   "Q3": {
     "exact": 43,
-    "exact_after_normalisation": 76,
     "exact_rows_involved": 86,
-    "near": 6,
+    "near_candidates": 1224,
+    "near_dropped": 73,
+    "exact_dropped_as_near": 39,
+    "near_kept": 1151,
+    "near": 1151,
+    "rows_removed": 82,
+    "removed_after_normalisation": 9,
     "dup_suffix_rows": 30,
     "compared_columns": 23,
     "rows_after": 9998

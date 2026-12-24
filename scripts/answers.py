@@ -175,9 +175,19 @@ def main() -> int:
     imputation_records = imputation_plan.to_dict(orient="records") if len(imputation_plan) else []
     imputation_summary = plan_summary(imputation_plan) if len(imputation_plan) else {}
 
-    # Near duplicates are reported, not removed: the canonical pass keeps every row it
-    # can defend, so dropping them here would put the answers on a different dataset.
-    near_removed = int(duplicate_report(clean, ids)["near_count"])
+    # Duplicate handling, counted the way the canonical pass actually does it. The
+    # near-duplicate step runs first on the raw file: a row goes if it has a twin on
+    # every non-id column AND carries at least 5 answers. The exact-duplicate drop then
+    # catches the rows that only became identical after the text was normalised.
+    compare_cols = [c for c in raw.columns if c not in ids]
+    filled_answers = raw[compare_cols].notna().sum(axis=1)
+    twins = raw[compare_cols].duplicated(keep="first")
+    near_candidates = int(twins.sum())
+    near_dropped = int((twins & (filled_answers >= 5)).sum())
+    exact_dropped_as_near = int((twins & (filled_answers >= 5) & raw.duplicated(keep="first")).sum())
+    near_kept = near_candidates - near_dropped
+    rows_removed = int(len(raw) - len(clean))
+    removed_after_normalisation = rows_removed - near_dropped
 
     # The four score columns are helpers computed from answers, not survey columns.
     clean["age_midpoint"] = clean["Age"].map(AGE_MIDPOINT)
@@ -192,7 +202,8 @@ def main() -> int:
         "columns_clean": int(len(clean.columns)),
         "rows_removed": int(len(raw) - len(clean)),
         "duplicates_exact": dups["exact_count"],
-        "duplicates_near": near_removed,
+        "duplicates_near": near_dropped,
+        "duplicates_near_kept": near_kept,
         "columns": raw_columns,
         "numeric_columns": analyse_columns(clean)["numeric"],
         "categorical_columns": analyse_columns(clean)["categorical"],
@@ -219,9 +230,13 @@ def main() -> int:
 
     answers["Q3"] = {
         "exact": dups["exact_count"],
-        "exact_after_normalisation": int(len(raw) - len(clean) - near_removed),
         "exact_rows_involved": int(raw.duplicated(keep=False).sum()),
-        "near": near_removed,
+        "near_candidates": near_candidates,
+        "near_dropped": near_dropped,
+        "exact_dropped_as_near": exact_dropped_as_near,
+        "near_kept": near_kept,
+        "rows_removed": rows_removed,
+        "removed_after_normalisation": removed_after_normalisation,
         "dup_suffix_rows": dup_suffix,
         "compared_columns": len(dups["compared_columns"]),
         "rows_after": int(len(clean)),
@@ -627,7 +642,8 @@ def main() -> int:
 
     print(f"rows {len(raw)} -> {len(clean)}  (removed {len(raw)-len(clean)})")
     print(f"Q2 missing worst: {[ (r['column'], r['percent']) for r in answers['Q2']['worst'] ]}")
-    print(f"Q3 exact {answers['Q3']['exact']} near {answers['Q3']['near']} dup-suffix {answers['Q3']['dup_suffix_rows']}")
+    print(f"Q3 exact {answers['Q3']['exact']} near-dropped {answers['Q3']['near_dropped']} "
+          f"near-kept {answers['Q3']['near_kept']} dup-suffix {answers['Q3']['dup_suffix_rows']}")
     print(f"Q5 age {age_invalid_count} workexp {workexp_invalid} years {years_invalid} comp {comp_invalid}")
     print(f"Q9 workexp median {answers['Q9']['workexp']['median']} years median {answers['Q9']['yearscode']['median']}")
     print(f"Q11 jobsat median {answers['Q11']['median']} mean {answers['Q11']['mean']}")
